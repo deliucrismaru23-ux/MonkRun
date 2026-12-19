@@ -1,0 +1,13 @@
+; Engine configuration file.
+; MonkRun starter project - Godot 4.8
+
+config_version=5
+
+[application]
+config/name="MonkRun"
+run/main_scene="res://scenes/Main.tscn"
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/default_filters/use_nearest_mipmap_filter=false
