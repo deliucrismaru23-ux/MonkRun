@@ -11,7 +11,7 @@ const DEFAULT_PROFILE := {
 	"display_name": "Player",
 	"colour_code": "5-5-5",
 	"unlocked_cosmetics": [],
-	"equipped_cosmetics": []
+	"equipped_cosmetics": {}
 }
 const MAX_NAME_LENGTH := 16
 
