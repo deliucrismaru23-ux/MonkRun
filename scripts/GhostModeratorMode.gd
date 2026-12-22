@@ -98,10 +98,7 @@ func _set_avatar_transparency(root: Node, amount: float) -> void:
 		_set_avatar_transparency(child, amount)
 
 func _find_avatar_for_peer(peer_id: int) -> Node3D:
-	var root := get_tree().get_first_node_in_group("network_players")
-	if root == null:
-		return null
-	for candidate in root.get_children():
+	for candidate in get_tree().get_nodes_in_group("network_players"):
 		if candidate is Node3D and candidate.get_multiplayer_authority() == peer_id:
 			return candidate
 	return null
