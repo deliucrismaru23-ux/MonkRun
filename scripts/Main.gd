@@ -2,90 +2,78 @@ extends Node3D
 
 const PLAYER_MODEL_SCENE: PackedScene = preload("res://scenes/PlayerModel.tscn")
 
-# MonkRun - first visual prototype.
-# This is a simple 3D spawn area. VR locomotion and networking come later.
+# Simple MonkRun starting point.
+# This is a desktop model preview until the Quest VR player rig is added.
 
 func _ready() -> void:
-	_build_spawn_area()
-	_build_mode_wall()
-	_build_player_preview()
+	_build_starting_area()
+	_spawn_visible_player()
+	_add_preview_camera()
 
 
-func _build_spawn_area() -> void:
+func _build_starting_area() -> void:
 	var floor := MeshInstance3D.new()
 	var floor_mesh := BoxMesh.new()
-	floor_mesh.size = Vector3(12.0, 0.2, 12.0)
+	floor_mesh.size = Vector3(10.0, 0.2, 10.0)
 	floor.mesh = floor_mesh
 	floor.position = Vector3(0.0, -0.1, 0.0)
-	floor.material_override = _make_material(Color(0.22, 0.22, 0.22))
+	floor.material_override = _make_material(Color(0.24, 0.24, 0.27))
 	add_child(floor)
 
-	var wall := MeshInstance3D.new()
-	var wall_mesh := BoxMesh.new()
-	wall_mesh.size = Vector3(9.0, 4.0, 0.25)
-	wall.mesh = wall_mesh
-	wall.position = Vector3(0.0, 2.0, -4.0)
-	wall.material_override = _make_material(Color(0.35, 0.35, 0.35))
-	add_child(wall)
+	var platform := MeshInstance3D.new()
+	var platform_mesh := CylinderMesh.new()
+	platform_mesh.top_radius = 1.15
+	platform_mesh.bottom_radius = 1.15
+	platform_mesh.height = 0.12
+	platform.mesh = platform_mesh
+	platform.position = Vector3(0.0, 0.0, 0.0)
+	platform.material_override = _make_material(Color(0.12, 0.55, 0.28))
+	add_child(platform)
 
-	var environment := WorldEnvironment.new()
-	var env := Environment.new()
-	env.background_mode = Environment.BG_SKY
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.65, 0.68, 0.72)
-	env.ambient_light_energy = 0.8
-	environment.environment = env
-	add_child(environment)
+	var world_environment := WorldEnvironment.new()
+	var environment := Environment.new()
+	environment.background_mode = Environment.BG_COLOR
+	environment.background_color = Color(0.12, 0.14, 0.18)
+	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	environment.ambient_light_color = Color(0.8, 0.82, 0.9)
+	environment.ambient_light_energy = 1.0
+	world_environment.environment = environment
+	add_child(world_environment)
 
 	var light := DirectionalLight3D.new()
-	light.rotation_degrees = Vector3(-45.0, -30.0, 0.0)
-	light.light_energy = 1.0
+	light.rotation_degrees = Vector3(-35.0, -25.0, 0.0)
+	light.light_energy = 1.3
 	add_child(light)
 
 
-func _build_mode_wall() -> void:
-	var modes := [
-		{"name": "HORROR", "x": -2.5},
-		{"name": "MONSTER", "x": 0.0},
-		{"name": "INFECTION TAG", "x": 2.5}
-	]
+func _spawn_visible_player() -> void:
+	var player := PLAYER_MODEL_SCENE.instantiate() as Node3D
+	if player == null:
+		push_error("PlayerModel.tscn could not be instantiated.")
+		return
 
-	for mode in modes:
-		var button := MeshInstance3D.new()
-		var button_mesh := BoxMesh.new()
-		button_mesh.size = Vector3(1.7, 0.75, 0.18)
-		button.mesh = button_mesh
-		button.position = Vector3(mode["x"], 2.15, -3.78)
-		button.material_override = _make_material(Color(0.1, 0.8, 0.2))
-		add_child(button)
+	player.name = "PlayerModelPreview"
+	player.position = Vector3(0.0, 0.08, 0.0)
+	player.rotation = Vector3(0.0, PI, 0.0)
+	player.scale = Vector3.ONE
+	add_child(player)
+	player.visible = true
 
-		var label := Label3D.new()
-		label.text = mode["name"]
-		label.font_size = 48
-		label.pixel_size = 0.004
-		label.position = Vector3(mode["x"], 1.45, -3.72)
-		label.billboard = BaseMaterial3D.BILLBOARD_DISABLED
-		add_child(label)
+
+func _add_preview_camera() -> void:
+	var camera := Camera3D.new()
+	camera.name = "PreviewCamera"
+	camera.position = Vector3(0.0, 2.4, 6.5)
+	camera.fov = 55.0
+	camera.near = 0.05
+	camera.far = 100.0
+	add_child(camera)
+	camera.look_at(Vector3(0.0, 1.25, 0.0), Vector3.UP)
+	camera.make_current()
 
 
 func _make_material(color: Color) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
 	material.albedo_color = color
+	material.roughness = 0.85
 	return material
-
-
-func _build_player_preview() -> void:
-	# Show the current player model in the main prototype scene.
-	var player := PLAYER_MODEL_SCENE.instantiate() as Node3D
-	player.name = "PlayerModelPreview"
-	player.position = Vector3(0.0, 0.0, 0.7)
-	player.rotation.y = PI
-	add_child(player)
-
-	# A temporary desktop preview camera; the VR camera rig will replace this later.
-	var camera := Camera3D.new()
-	camera.name = "PreviewCamera"
-	camera.position = Vector3(0.0, 2.7, 7.0)
-	camera.current = true
-	add_child(camera)
-	camera.look_at(Vector3(0.0, 1.2, 0.7), Vector3.UP)
