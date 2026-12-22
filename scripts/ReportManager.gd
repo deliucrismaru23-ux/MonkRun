@@ -1,0 +1,32 @@
+extends Node
+class_name MonkRunReportManager
+
+## Collects a player report locally and emits it for a trusted backend.
+## Do not treat client-submitted reports as verified evidence.
+signal report_submitted(report: Dictionary)
+signal report_rejected(reason: String)
+
+var recent_reports: Array[Dictionary] = []
+@export_range(1, 100, 1) var local_queue_limit := 25
+
+func submit_report(reporter_id: int, target_id: int, category: String, details: String = "") -> bool:
+	var clean_category := category.strip_edges().to_lower()
+	var allowed := ["harassment", "cheating", "hate", "voice_abuse", "other"]
+	if reporter_id <= 0 or target_id <= 0 or reporter_id == target_id:
+		report_rejected.emit("Invalid player selection.")
+		return false
+	if not allowed.has(clean_category):
+		report_rejected.emit("Choose a valid report category.")
+		return false
+	var report := {
+		"reporter_id": reporter_id,
+		"target_id": target_id,
+		"category": clean_category,
+		"details": details.strip_edges().substr(0, 500),
+		"created_unix": Time.get_unix_time_from_system()
+	}
+	recent_reports.append(report)
+	while recent_reports.size() > local_queue_limit:
+		recent_reports.pop_front()
+	report_submitted.emit(report.duplicate(true))
+	return true
