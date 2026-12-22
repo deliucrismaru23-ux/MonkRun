@@ -24,8 +24,6 @@ func _ready() -> void:
 		staff_authority = systems.get("staff_authority")
 
 func enable_ghost_mode() -> void:
-	if not is_multiplayer_authority():
-		return
 	var peer_id := multiplayer.get_unique_id()
 	if staff_authority == null or staff_authority.get_role(peer_id) not in ["moderator", "owner"]:
 		ghost_mode_denied.emit()
@@ -36,8 +34,6 @@ func enable_ghost_mode() -> void:
 		request_ghost.rpc_id(1, true)
 
 func disable_ghost_mode() -> void:
-	if not is_multiplayer_authority():
-		return
 	var peer_id := multiplayer.get_unique_id()
 	if multiplayer.is_server():
 		_server_set_ghost(peer_id, false)
@@ -50,6 +46,8 @@ func request_ghost(enabled: bool) -> void:
 		return
 	var peer_id := multiplayer.get_remote_sender_id()
 	if staff_authority == null or staff_authority.get_role(peer_id) not in ["moderator", "owner"]:
+		return
+	if _owning_player_peer_id() != peer_id:
 		return
 	_server_set_ghost(peer_id, enabled)
 
@@ -102,3 +100,11 @@ func _find_avatar_for_peer(peer_id: int) -> Node3D:
 		if candidate is Node3D and candidate.get_multiplayer_authority() == peer_id:
 			return candidate
 	return null
+
+func _owning_player_peer_id() -> int:
+	var current: Node = avatar_root
+	while current != null:
+		if current.is_in_group("player"):
+			return current.get_multiplayer_authority()
+		current = current.get_parent()
+	return 0
