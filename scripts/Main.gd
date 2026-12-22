@@ -1,11 +1,14 @@
 extends Node3D
 
+const PLAYER_MODEL_SCENE: PackedScene = preload("res://scenes/PlayerModel.tscn")
+
 # MonkRun - first visual prototype.
 # This is a simple 3D spawn area. VR locomotion and networking come later.
 
 func _ready() -> void:
 	_build_spawn_area()
 	_build_mode_wall()
+	_build_player_preview()
 
 
 func _build_spawn_area() -> void:
@@ -69,3 +72,20 @@ func _make_material(color: Color) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
 	material.albedo_color = color
 	return material
+
+
+func _build_player_preview() -> void:
+	# Show the current player model in the main prototype scene.
+	var player := PLAYER_MODEL_SCENE.instantiate() as Node3D
+	player.name = "PlayerModelPreview"
+	player.position = Vector3(0.0, 0.0, 0.7)
+	player.rotation.y = PI
+	add_child(player)
+
+	# A temporary desktop preview camera; the VR camera rig will replace this later.
+	var camera := Camera3D.new()
+	camera.name = "PreviewCamera"
+	camera.position = Vector3(0.0, 2.7, 7.0)
+	camera.current = true
+	add_child(camera)
+	camera.look_at(Vector3(0.0, 1.2, 0.7), Vector3.UP)
