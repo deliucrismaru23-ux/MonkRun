@@ -16,7 +16,7 @@ func _ready() -> void:
 	if report_service == null:
 		var systems := get_node_or_null("/root/MonkRunStaffSystems")
 		if systems != null:
-			report_service = systems.report_service
+			report_service = systems.get("report_service")
 
 
 func submit_report(reporter_id: int, target_id: int, category: String, details: String = "") -> bool:
