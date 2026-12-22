@@ -10,11 +10,19 @@ signal resolve_report_requested(report_id: String)
 signal board_access_denied
 
 @export var staff_authority: MonkRunStaffAuthorityManager
+@export var report_service: MonkRunStaffReportService
 @export var reports_container: VBoxContainer
 @export var status_label: Label
 
 var reports: Array[Dictionary] = []
 var selected_report_id := ""
+
+func _ready() -> void:
+	visible = false
+	if report_service != null:
+		report_service.reports_updated.connect(set_reports)
+		claim_report_requested.connect(report_service.claim_report)
+		resolve_report_requested.connect(report_service.resolve_report)
 
 func open_for_peer(peer_id: int) -> void:
 	if staff_authority == null or staff_authority.get_role(peer_id) not in ["moderator", "owner"]:
@@ -22,6 +30,8 @@ func open_for_peer(peer_id: int) -> void:
 		visible = false
 		return
 	visible = true
+	if report_service != null:
+		report_service.request_report_snapshot()
 	_refresh()
 
 func set_reports(server_reports: Array[Dictionary]) -> void:
