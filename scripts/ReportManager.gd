@@ -7,6 +7,10 @@ signal report_submitted(report: Dictionary)
 signal report_rejected(reason: String)
 
 var recent_reports: Array[Dictionary] = []
+@export var report_service: MonkRunStaffReportService
+@export var current_lobby_code := ""
+@export var current_game_mode := "unknown"
+@export_range(1, 100, 1) var local_queue_limit := 25
 
 func _ready() -> void:
 	if report_service == null:
@@ -17,6 +21,7 @@ func _ready() -> void:
 @export var current_lobby_code := ""
 @export var current_game_mode := "unknown"
 @export_range(1, 100, 1) var local_queue_limit := 25
+
 
 func submit_report(reporter_id: int, target_id: int, category: String, details: String = "") -> bool:
 	var clean_category := category.strip_edges().to_lower()
