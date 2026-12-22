@@ -29,7 +29,7 @@ func request_submit_report(target_peer_id: int, category: String, details: Strin
 func _create_report(reporter_peer_id: int, target_peer_id: int, category: String, details: String, lobby_code: String, game_mode: String) -> void:
 	var allowed := ["harassment", "cheating", "hate", "voice_abuse", "other"]
 	var clean_category := category.strip_edges().to_lower()
-	if reporter_peer_id <= 0 or target_peer_id <= 0 or reporter_peer_id == target_peer_id or not allowed.has(clean_category):
+	if reporter_peer_id <= 0 or target_peer_id <= 0 or reporter_peer_id == target_peer_id or not allowed.has(clean_category) or not _is_connected_peer(target_peer_id):
 		report_rejected.emit(reporter_peer_id, "Invalid report details.")
 		return
 	var report := {
@@ -136,3 +136,8 @@ func _push_reports_to_staff() -> void:
 	for peer_id in multiplayer.get_peers():
 		if _is_staff(peer_id):
 			receive_snapshot.rpc_id(peer_id, reports)
+
+func _is_connected_peer(peer_id: int) -> bool:
+	if peer_id == 1 and multiplayer.is_server():
+		return true
+	return multiplayer.get_peers().has(peer_id)
