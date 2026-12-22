@@ -20,9 +20,9 @@ func _ready() -> void:
 	var systems := get_node_or_null("/root/MonkRunStaffSystems")
 	if systems != null:
 		if staff_authority == null:
-			staff_authority = systems.staff_authority
+			staff_authority = systems.get("staff_authority")
 		if player_registry == null:
-			player_registry = systems.player_registry
+			player_registry = systems.get("player_registry")
 
 func fire(direction: Vector3) -> void:
 	if not is_multiplayer_authority():
