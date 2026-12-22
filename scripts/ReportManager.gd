@@ -7,6 +7,9 @@ signal report_submitted(report: Dictionary)
 signal report_rejected(reason: String)
 
 var recent_reports: Array[Dictionary] = []
+@export var report_service: MonkRunStaffReportService
+@export var current_lobby_code := ""
+@export var current_game_mode := "unknown"
 @export_range(1, 100, 1) var local_queue_limit := 25
 
 func submit_report(reporter_id: int, target_id: int, category: String, details: String = "") -> bool:
@@ -29,4 +32,6 @@ func submit_report(reporter_id: int, target_id: int, category: String, details: 
 	while recent_reports.size() > local_queue_limit:
 		recent_reports.pop_front()
 	report_submitted.emit(report.duplicate(true))
+	if report_service != null:
+		report_service.submit_report(target_id, clean_category, str(report["details"]), current_lobby_code, current_game_mode)
 	return true
