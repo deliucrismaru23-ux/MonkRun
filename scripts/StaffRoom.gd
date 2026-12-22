@@ -7,15 +7,14 @@ class_name MonkRunStaffRoom
 @export var report_service: MonkRunStaffReportService
 
 @onready var report_board: MonkRunStaffReportBoard = $ReportBoard
-@onready var report_rows: VBoxContainer = $Panel/Body/Scroll/Rows
-@onready var status_text: Label = $Panel/Body/Status
+@onready var report_rows: VBoxContainer = $Panel/Layout/Body/Scroll/Rows
+@onready var status_text: Label = $Panel/Layout/Body/Status
+@onready var close_button: Button = $Panel/Layout/CloseButton
 
 func _ready() -> void:
 	visible = false
-	report_board.staff_authority = staff_authority
-	report_board.report_service = report_service
-	report_board.reports_container = report_rows
-	report_board.status_label = status_text
+	report_board.configure(staff_authority, report_service, report_rows, status_text)
+	close_button.pressed.connect(close_staff_room)
 	if staff_authority != null:
 		staff_authority.role_assigned.connect(_on_role_assigned)
 
