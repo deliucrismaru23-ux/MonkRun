@@ -9,6 +9,7 @@ signal ghost_mode_denied
 
 @export var staff_authority: MonkRunStaffAuthorityManager
 @export var avatar_root: Node3D
+@export var spectator_controller: Node
 @export var collision_nodes: Array[CollisionObject3D] = []
 @export var ghost_transparency := 0.72
 
@@ -64,6 +65,8 @@ func set_ghost_representation(peer_id: int, enabled: bool) -> void:
 			remote_avatar.visible = not enabled
 		return
 	ghost_active = enabled
+	if spectator_controller != null and spectator_controller.has_method("set_spectator_enabled"):
+		spectator_controller.call("set_spectator_enabled", enabled)
 	if avatar_root != null:
 		avatar_root.visible = true
 		_set_avatar_transparency(avatar_root, ghost_transparency if enabled else 0.0)
