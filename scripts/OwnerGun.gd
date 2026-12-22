@@ -25,8 +25,6 @@ func _ready() -> void:
 			player_registry = systems.get("player_registry")
 
 func fire(direction: Vector3) -> void:
-	if not is_multiplayer_authority():
-		return
 	var clean_direction := direction.normalized()
 	if clean_direction.length_squared() < 0.9:
 		shot_rejected.emit("Invalid aim direction.")
@@ -65,6 +63,10 @@ func _server_fire(peer_id: int, direction: Vector3) -> void:
 	if target == null:
 		return
 	var shooter := _find_player_for_peer(peer_id)
+	var gun_owner := _find_owning_player()
+	if shooter == null or gun_owner != shooter:
+		shot_rejected.emit("This gun does not belong to the verified owner.")
+		return
 	if shooter != null and (target == shooter or shooter.is_ancestor_of(target)):
 		self_explosion_requested.emit(peer_id)
 		var combat_node := _find_node_with_method(shooter, "server_force_self_explosion")
@@ -99,4 +101,12 @@ func _find_node_with_method(root: Node, method_name: String) -> Node:
 		var found := _find_node_with_method(child, method_name)
 		if found != null:
 			return found
+	return null
+
+func _find_owning_player() -> Node:
+	var current: Node = self
+	while current != null:
+		if current.is_in_group("player"):
+			return current
+		current = current.get_parent()
 	return null
