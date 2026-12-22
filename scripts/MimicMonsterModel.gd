@@ -26,7 +26,7 @@ func build_model() -> void:
 	for side in [-1.0, 1.0]:
 		_sphere("Hand", Vector3(side * 0.92, 0.32, -0.06), Vector3(0.18, 0.16, 0.16), dark)
 		for finger in range(3):
-			var x := side * (0.82 + finger * 0.10)
+			var x: float = side * (0.82 + float(finger) * 0.10)
 			_limb("Claw", Vector3(side * 0.92, 0.30, -0.08), Vector3(x, 0.08, -0.18), 0.045, bone)
 	_limb("LeftLeg", Vector3(-0.22, 0.72, 0), Vector3(-0.28, 0.12, 0.02), 0.16, flesh)
 	_limb("RightLeg", Vector3(0.22, 0.72, 0), Vector3(0.28, 0.12, 0.02), 0.16, flesh)
