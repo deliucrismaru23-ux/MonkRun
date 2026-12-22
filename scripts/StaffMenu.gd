@@ -8,6 +8,7 @@ signal staff_action_requested(action: String, data: Dictionary)
 enum StaffRole { NONE, MODERATOR, OWNER }
 
 @export var start_hidden := true
+@export var staff_authority: MonkRunStaffAuthorityManager
 var staff_role: StaffRole = StaffRole.NONE
 var anonymous_enabled := false
 var voice_system: AnonymousVoice
@@ -25,7 +26,13 @@ func _ready() -> void:
 	voice_system = AnonymousVoice.new()
 	add_child(voice_system)
 	_build_interface()
-	visible = not start_hidden
+	var systems := get_node_or_null("/root/MonkRunStaffSystems")
+	if systems != null and staff_authority == null:
+		staff_authority = systems.staff_authority
+	if staff_authority != null:
+		staff_authority.role_assigned.connect(_on_role_assigned)
+		set_verified_staff_role(staff_authority.get_role(multiplayer.get_unique_id()))
+	visible = false if staff_role == StaffRole.NONE else true
 	if start_hidden:
 		authorization_requested.emit()
 
@@ -166,3 +173,7 @@ func _open_staff_room() -> void:
 		room.add_to_group("monkrun_staff_room")
 		get_tree().root.add_child(room)
 	room.open_staff_room()
+
+func _on_role_assigned(peer_id: int, role_name: String) -> void:
+	if peer_id == multiplayer.get_unique_id():
+		set_verified_staff_role(role_name)
