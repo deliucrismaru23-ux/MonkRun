@@ -29,7 +29,7 @@ func prepare_round(mode_value: int, player_nodes: Array[Node]) -> bool:
 			valid.append(player)
 	if valid.size() < minimum_players:
 		return false
-	current_mode = mode_value as Mode
+	current_mode = mode_value
 	participants = valid
 	infected_players.clear()
 	monster_player = null
