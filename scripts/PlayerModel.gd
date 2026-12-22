@@ -23,10 +23,6 @@ func build_model() -> void:
 	_limb("RightArm", Vector3(0.38, 1.55, 0), Vector3(0.78, 0.72, -0.05), 0.19, body_mat)
 	_sphere("LeftHand", Vector3(-0.78, 0.68, -0.05), Vector3(0.22, 0.18, 0.22), accent_mat)
 	_sphere("RightHand", Vector3(0.78, 0.68, -0.05), Vector3(0.22, 0.18, 0.22), accent_mat)
-	_limb("LeftLeg", Vector3(-0.20, 0.78, 0), Vector3(-0.22, 0.22, 0.02), 0.17, accent_mat)
-	_limb("RightLeg", Vector3(0.20, 0.78, 0), Vector3(0.22, 0.22, 0.02), 0.17, accent_mat)
-	_sphere("LeftFoot", Vector3(-0.22, 0.12, -0.12), Vector3(0.22, 0.12, 0.34), dark_mat)
-	_sphere("RightFoot", Vector3(0.22, 0.12, -0.12), Vector3(0.22, 0.12, 0.34), dark_mat)
 	for side in [-1.0, 1.0]:
 		_sphere("EyeWhite", Vector3(side * 0.16, 2.12, -0.365), Vector3(0.085, 0.10, 0.055), white_mat)
 		_sphere("Pupil", Vector3(side * 0.16, 2.11, -0.414), Vector3(0.038, 0.055, 0.025), dark_mat)
