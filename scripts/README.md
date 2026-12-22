@@ -31,7 +31,11 @@ Player and monster models are authored by the project owner. Gameplay scripts mu
 - `StaffBranch.gd` — staff-only branch activation and owner/moderator appearance switching using the owner's existing model roots.
 - `OwnerGun.gd` — shared gun cosmetic with server-side owner-only hit validation, player damage hook and self-explosion hook.
 - `GhostModeratorMode.gd` — moderator/owner spectator state, hiding the staff avatar from other clients and showing a translucent local ghost.
-- `StaffReportBoard.gd` — recent report board UI with select, join, claim and resolve signals.
+- `StaffReportBoard.gd` — recent report board UI with select, join, claim and resolve actions.
+- `StaffReportService.gd` — server-authoritative live report queue for the current server session.
+- `StaffRoom.gd` / `scenes/StaffRoom.tscn` — staff-only report room overlay opened from the staff menu.
+- `StaffSystems.gd` — shared autoload for staff authority, player registry and report service.
+- `PlayerCombat.gd` — server-authoritative health, owner-gun death and respawn endpoint.
 - `AnonymousIdentityManager.gd` — temporary display identity and voice-profile selection hook; server identity remains unchanged.
 - `AnonymousVoice.gd` — voice profile metadata only.
 - `VoiceChatBridge.gd` — consent/provider integration boundary; does not capture or transmit microphone audio.
@@ -55,13 +59,14 @@ Player and monster models are authored by the project owner. Gameplay scripts mu
 5. Connect `ModeRoundController` to the authoritative session player list. Do not let a client decide online roles or winners.
 6. Connect horror puzzle interactions to `HorrorObjectiveManager`; connect objective completion to the round flow.
 7. Attach the Mimic behaviour/suspicion controllers to the horror systems and route their signals to the owner's Mimic model. Do not let the behaviour controller create meshes.
-8. Obtain staff roles from a trusted account service on the server, then call `StaffAuthorityManager.apply_verified_role`; never call it from a client.
+8. `MonkRunStaffSystems` is registered as an autoload and provides shared authority, player registry and report-service nodes. Obtain staff roles from a trusted account service on the server, then call `StaffAuthorityManager.apply_verified_role`; never call it from a client.
 9. Add `StaffBranch.gd` to the branch scene and assign the existing normal/owner/moderator model roots. Only verified owner/moderator roles can activate it.
 10. Add `OwnerGun.gd` to the gun cosmetic, assign the authoritative muzzle and player registry, and implement `server_apply_damage` and `server_force_self_explosion` on the player health/death controller.
 11. Add `GhostModeratorMode.gd` to the staff spectator controller, assign the avatar root and collision nodes, and ensure network player roots are in group `network_players`.
-12. Add `StaffReportBoard.gd` to the staff-room UI, assign its report container/status label, and connect its join/claim/resolve signals to trusted server services.
-13. Connect `VoiceChatBridge` only to a consent-based voice provider after microphone permission and privacy disclosures are implemented.
-14. Connect profile, settings, cosmetics and achievements to the relevant laptop/UI panels.
+12. The Staff menu opens `scenes/StaffRoom.tscn`; connect the staff-room entrance/physical room to `StaffRoom.open_staff_room()`. Reports enter the server queue through `ReportManager` and `StaffReportService`.
+13. Add `PlayerCombat.gd` to each networked player root (or expose equivalent methods) and assign its respawn marker. Connect `explosion_requested` to your explosion VFX/audio and `player_died` to round state.
+14. Connect `VoiceChatBridge` only to a consent-based voice provider after microphone permission and privacy disclosures are implemented.
+15. Connect profile, settings, cosmetics and achievements to the relevant laptop/UI panels.
 
 ## External systems still required
 
