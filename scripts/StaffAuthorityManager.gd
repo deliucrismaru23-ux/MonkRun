@@ -43,8 +43,9 @@ func get_role(peer_id: int) -> String:
 	return str(verified_roles.get(peer_id, "none"))
 
 func revoke_role(peer_id: int) -> void:
-	verified_roles.erase(peer_id)
-	role_assigned.emit(peer_id, "none")
+	if not multiplayer.is_server() or peer_id <= 0:
+		return
+	rpc("sync_verified_role", peer_id, "none")
 
 func can_perform(peer_id: int, action: String) -> bool:
 	if not multiplayer.is_server():
