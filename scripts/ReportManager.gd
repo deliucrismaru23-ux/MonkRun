@@ -7,6 +7,12 @@ signal report_submitted(report: Dictionary)
 signal report_rejected(reason: String)
 
 var recent_reports: Array[Dictionary] = []
+
+func _ready() -> void:
+	if report_service == null:
+		var systems := get_node_or_null("/root/MonkRunStaffSystems")
+		if systems != null:
+			report_service = systems.report_service
 @export var report_service: MonkRunStaffReportService
 @export var current_lobby_code := ""
 @export var current_game_mode := "unknown"
