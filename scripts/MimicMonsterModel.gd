@@ -35,6 +35,8 @@ func _sphere(label: String, pos: Vector3, dimensions: Vector3, mat: Material) ->
 	var part := MeshInstance3D.new()
 	part.name = label
 	var mesh := SphereMesh.new()
+	mesh.radius = 1.0
+	mesh.height = 2.0
 	part.mesh = mesh
 	part.position = pos
 	part.scale = dimensions
@@ -49,10 +51,10 @@ func _limb(label: String, start: Vector3, finish: Vector3, radius: float, mat: M
 	mesh.height = start.distance_to(finish) + radius * 2.0
 	part.mesh = mesh
 	part.position = (start + finish) * 0.5
-	part.look_at(finish, Vector3.UP)
-	part.rotate_object_local(Vector3.RIGHT, PI * 0.5)
 	part.material_override = mat
 	add_child(part)
+	part.look_at(finish, Vector3.UP)
+	part.rotate_object_local(Vector3.RIGHT, PI * 0.5)
 
 func _material(color: Color, glow: bool = false) -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
