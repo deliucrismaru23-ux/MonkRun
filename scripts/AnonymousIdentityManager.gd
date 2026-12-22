@@ -44,6 +44,6 @@ func set_anonymous_enabled(value: bool) -> void:
 func _make_random_profile() -> Dictionary:
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()
-	var name := NAME_POOL[rng.randi_range(0, NAME_POOL.size() - 1)]
-	var code := "%d-%d-%d" % [rng.randi_range(0, 9), rng.randi_range(0, 9), rng.randi_range(0, 9)]
-	return {"display_name": name, "colour_code": code}
+	var random_name: String = str(NAME_POOL[rng.randi_range(0, NAME_POOL.size() - 1)])
+	var code: String = "%d-%d-%d" % [rng.randi_range(0, 9), rng.randi_range(0, 9), rng.randi_range(0, 9)]
+	return {"display_name": random_name, "colour_code": code}
