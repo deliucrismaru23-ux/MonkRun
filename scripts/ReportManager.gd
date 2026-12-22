@@ -17,10 +17,6 @@ func _ready() -> void:
 		var systems := get_node_or_null("/root/MonkRunStaffSystems")
 		if systems != null:
 			report_service = systems.report_service
-@export var report_service: MonkRunStaffReportService
-@export var current_lobby_code := ""
-@export var current_game_mode := "unknown"
-@export_range(1, 100, 1) var local_queue_limit := 25
 
 
 func submit_report(reporter_id: int, target_id: int, category: String, details: String = "") -> bool:
