@@ -9,19 +9,25 @@ shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx;
 
 uniform vec4 sweater_color : source_color = vec4(0.28, 0.62, 0.42, 1.0);
-uniform float knit_strength : hint_range(0.0, 1.0) = 0.10;
+uniform float knit_strength : hint_range(0.0, 1.0) = 0.8;
 
 void fragment() {
-	vec2 uv = UV * vec2(95.0, 125.0);
-	float row = floor(uv.y);
-	float offset = mod(row, 2.0) * 0.5;
-	float stitch = sin((uv.x + offset) * 6.28318);
-	float rows = sin(uv.y * 6.28318);
-	float knit = stitch * rows;
-	float fine_grain = sin(uv.x * 31.0 + uv.y * 19.0) * 0.25;
-	float texture_value = 1.0 + (knit * 0.045 + fine_grain * 0.018) * knit_strength;
-	ALBEDO = sweater_color.rgb * texture_value;
-	ROUGHNESS = 0.96;
+	vec2 fabric_uv = UV * vec2(72.0, 96.0);
+	float row_id = floor(fabric_uv.y);
+	float row_shift = mod(row_id, 2.0) * 0.5;
+	vec2 stitch_uv = vec2(fract(fabric_uv.x + row_shift), fract(fabric_uv.y));
+
+	// Tiny repeating knit loops, like a close-up fleece sweater.
+	float loop_shape = sin(stitch_uv.x * 6.28318);
+	float loop_rows = cos(stitch_uv.y * 6.28318);
+	float knit = loop_shape * loop_rows;
+	float soft_fibres = sin(fabric_uv.x * 17.0 + fabric_uv.y * 11.0)
+		* sin(fabric_uv.y * 23.0 - fabric_uv.x * 7.0);
+
+	float shade = 1.0 + knit * 0.105 * knit_strength
+		+ soft_fibres * 0.035 * knit_strength;
+	ALBEDO = sweater_color.rgb * shade;
+	ROUGHNESS = 1.0;
 	METALLIC = 0.0;
 }
 """
@@ -38,11 +44,11 @@ func build_model() -> void:
 	var dark_mat := _material(Color(0.035, 0.045, 0.06))
 	var white_mat := _material(Color(0.94, 0.96, 0.93))
 
-	# Rounded, GILLA-inspired avatar with a short knitted-sweater surface.
+	# Rounded avatar with a short, close-knit sweater texture.
 	_sphere("Torso", Vector3(0, 1.18, 0), Vector3(0.49, 0.63, 0.36), sweater_mat)
 	_sphere("Head", Vector3(0, 2.05, -0.02), Vector3(0.43, 0.44, 0.41), sweater_mat)
 
-	# Smooth grey face and chest details, contrasting with the knitted body.
+	# Keep the face and chest smooth, like the reference look.
 	_sphere("Face", Vector3(0, 1.96, -0.365), Vector3(0.27, 0.20, 0.095), grey_mat)
 	_sphere("ChestPanel", Vector3(0, 1.22, -0.326), Vector3(0.30, 0.39, 0.075), grey_mat)
 
@@ -87,11 +93,11 @@ func _sweater_material(color: Color) -> ShaderMaterial:
 	var mat := ShaderMaterial.new()
 	mat.shader = shader
 	mat.set_shader_parameter("sweater_color", color)
-	mat.set_shader_parameter("knit_strength", 0.85)
+	mat.set_shader_parameter("knit_strength", 1.0)
 	return mat
 
 func _material(color: Color) -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = color
-	mat.roughness = 0.9
+	mat.roughness = 0.95
 	return mat
