@@ -17,7 +17,7 @@ var category_list: VBoxContainer
 var content_list: VBoxContainer
 var anonymous_button: Button
 
-const MODERATOR_CATEGORIES := ["Players", "Movement", "Room", "Horror"]
+const MODERATOR_CATEGORIES := ["Players", "Movement", "Room", "Horror", "Staff"]
 const OWNER_CATEGORIES := ["Players", "Movement", "Room", "Horror", "Server", "Staff"]
 
 func _ready() -> void:
@@ -130,7 +130,7 @@ func _show_category(category: String) -> void:
 		"Server":
 			actions = ["Change server settings", "View server status"]
 		"Staff":
-			actions = ["Manage moderator access", "View staff action log"]
+			actions = ["Open staff room / live reports", "Manage moderator access", "View staff action log"]
 	for action_name in actions:
 		var button := Button.new()
 		button.text = action_name
@@ -145,5 +145,24 @@ func _toggle_anonymous() -> void:
 	anonymous_mode_changed.emit(anonymous_enabled)
 
 func _request_action(action_name: String) -> void:
+	if action_name == "Open staff room / live reports":
+		_open_staff_room()
+		return
 	# The server must validate role, target and action. Never trust this UI.
 	staff_action_requested.emit(action_name, {"requested_by_role": "owner" if staff_role == StaffRole.OWNER else "moderator"})
+
+func _open_staff_room() -> void:
+	if staff_role == StaffRole.NONE:
+		return
+	var room := get_tree().get_first_node_in_group("monkrun_staff_room") as MonkRunStaffRoom
+	if room == null:
+		var room_scene: PackedScene = load("res://scenes/StaffRoom.tscn")
+		if room_scene == null:
+			push_error("StaffRoom.tscn could not be loaded.")
+			return
+		room = room_scene.instantiate() as MonkRunStaffRoom
+		if room == null:
+			return
+		room.add_to_group("monkrun_staff_room")
+		get_tree().root.add_child(room)
+	room.open_staff_room()
