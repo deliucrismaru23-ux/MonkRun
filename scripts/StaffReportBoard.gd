@@ -19,9 +19,23 @@ var selected_report_id := ""
 
 func _ready() -> void:
 	visible = false
-	if report_service != null:
+	_connect_report_service()
+
+func configure(authority: MonkRunStaffAuthorityManager, service: MonkRunStaffReportService, rows: VBoxContainer, status: Label) -> void:
+	staff_authority = authority
+	report_service = service
+	reports_container = rows
+	status_label = status
+	_connect_report_service()
+
+func _connect_report_service() -> void:
+	if report_service == null:
+		return
+	if not report_service.reports_updated.is_connected(set_reports):
 		report_service.reports_updated.connect(set_reports)
+	if not claim_report_requested.is_connected(report_service.claim_report):
 		claim_report_requested.connect(report_service.claim_report)
+	if not resolve_report_requested.is_connected(report_service.resolve_report):
 		resolve_report_requested.connect(report_service.resolve_report)
 
 func open_for_peer(peer_id: int) -> void:
