@@ -51,10 +51,10 @@ func _limb(label: String, start: Vector3, finish: Vector3, radius: float, mat: M
 	mesh.height = start.distance_to(finish) + radius * 2.0
 	part.mesh = mesh
 	part.position = (start + finish) * 0.5
-	part.look_at(finish, Vector3.UP)
-	part.rotate_object_local(Vector3.RIGHT, PI * 0.5)
 	part.material_override = mat
 	add_child(part)
+	part.look_at(finish, Vector3.UP)
+	part.rotate_object_local(Vector3.RIGHT, PI * 0.5)
 
 func _material(color: Color) -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
