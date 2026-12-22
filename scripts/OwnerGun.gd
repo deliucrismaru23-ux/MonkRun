@@ -59,8 +59,9 @@ func _server_fire(peer_id: int, direction: Vector3) -> void:
 	var shooter := _find_player_for_peer(peer_id)
 	if shooter != null and (target == shooter or shooter.is_ancestor_of(target)):
 		self_explosion_requested.emit(peer_id)
-		if shooter.has_method("server_force_self_explosion"):
-			shooter.call("server_force_self_explosion")
+		var combat_node := _find_node_with_method(shooter, "server_force_self_explosion")
+		if combat_node != null:
+			combat_node.call("server_force_self_explosion")
 		return
 	var damage_target := target
 	while damage_target != null and not damage_target.has_method("server_apply_damage"):
@@ -82,3 +83,12 @@ func broadcast_shot_fx(origin: Vector3, direction: Vector3) -> void:
 	if not multiplayer.is_server() and multiplayer.get_remote_sender_id() != 1:
 		return
 	shot_fx_requested.emit(origin, direction)
+
+func _find_node_with_method(root: Node, method_name: String) -> Node:
+	if root.has_method(method_name):
+		return root
+	for child in root.get_children():
+		var found := _find_node_with_method(child, method_name)
+		if found != null:
+			return found
+	return null
