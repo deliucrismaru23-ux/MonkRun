@@ -7,6 +7,7 @@ signal report_created(report: Dictionary)
 signal report_claimed(report: Dictionary)
 signal report_resolved(report: Dictionary)
 signal report_rejected(peer_id: int, reason: String)
+signal reports_updated(snapshot: Array[Dictionary])
 
 @export var staff_authority: MonkRunStaffAuthorityManager
 @export_range(10, 500, 1) var maximum_reports := 100
@@ -67,6 +68,7 @@ func request_snapshot() -> void:
 @rpc("authority", "call_remote", "reliable")
 func receive_snapshot(snapshot: Array[Dictionary]) -> void:
 	reports = snapshot.duplicate(true)
+	reports_updated.emit(reports.duplicate(true))
 
 func claim_report(report_id: String) -> void:
 	if multiplayer.is_server():
@@ -130,6 +132,7 @@ func _find_report(report_id: String) -> int:
 func _push_reports_to_staff() -> void:
 	if not multiplayer.is_server():
 		return
+	reports_updated.emit(reports.duplicate(true))
 	for peer_id in multiplayer.get_peers():
 		if _is_staff(peer_id):
 			receive_snapshot.rpc_id(peer_id, reports)
