@@ -13,7 +13,12 @@ signal branch_denied
 
 var branch_active := false
 
+var branch_active := false
+
 func _ready() -> void:
+	var systems := get_node_or_null("/root/MonkRunStaffSystems")
+	if systems != null and staff_authority == null:
+		staff_authority = systems.staff_authority
 	if owner_look != null:
 		owner_look.visible = false
 	if moderator_look != null:
