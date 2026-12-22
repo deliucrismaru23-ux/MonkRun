@@ -50,7 +50,7 @@ func _server_fire(peer_id: int, direction: Vector3) -> void:
 	query.collide_with_areas = true
 	query.collide_with_bodies = true
 	var hit := get_world_3d().direct_space_state.intersect_ray(query)
-	shot_fx_requested.emit(origin, direction.normalized())
+	broadcast_shot_fx.rpc(origin, direction.normalized())
 	if hit.is_empty():
 		return
 	var target := hit.get("collider") as Node
@@ -76,3 +76,7 @@ func _find_player_for_peer(peer_id: int) -> Node:
 		if is_instance_valid(player) and player.get_multiplayer_authority() == peer_id:
 			return player
 	return null
+
+@rpc("authority", "call_local", "unreliable")
+func broadcast_shot_fx(origin: Vector3, direction: Vector3) -> void:
+	shot_fx_requested.emit(origin, direction)
