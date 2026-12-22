@@ -23,8 +23,6 @@ func _ready() -> void:
 		moderator_look.visible = false
 
 func set_branch_active(enabled: bool) -> void:
-	if not is_multiplayer_authority():
-		return
 	var peer_id := multiplayer.get_unique_id()
 	if multiplayer.is_server():
 		_server_set_branch(peer_id, enabled)
@@ -39,6 +37,9 @@ func request_branch(enabled: bool) -> void:
 
 func _server_set_branch(peer_id: int, enabled: bool) -> void:
 	if staff_authority == null:
+		return
+	if _find_owning_player_peer() != peer_id:
+		branch_denied.emit()
 		return
 	var role := staff_authority.get_role(peer_id)
 	if enabled and role not in ["owner", "moderator"]:
@@ -61,3 +62,11 @@ func _apply_transformation(role: String, enabled: bool) -> void:
 	if moderator_look != null:
 		moderator_look.visible = enabled and role == "moderator"
 	transformation_changed.emit(role, enabled)
+
+func _find_owning_player_peer() -> int:
+	var current: Node = self
+	while current != null:
+		if current.is_in_group("player"):
+			return current.get_multiplayer_authority()
+		current = current.get_parent()
+	return 0
