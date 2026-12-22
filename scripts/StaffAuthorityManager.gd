@@ -18,6 +18,17 @@ func request_role_verification(peer_id: int) -> void:
 
 ## Only call this after the trusted backend has verified the account.
 func apply_verified_role(peer_id: int, role_name: String) -> void:
+	# This method is called only by the dedicated server after account verification.
+	if not multiplayer.is_server() or peer_id <= 0:
+		return
+	var role := role_name.to_lower()
+	if role != "moderator" and role != "owner":
+		rpc("sync_verified_role", peer_id, "none")
+		return
+	rpc("sync_verified_role", peer_id, role)
+
+@rpc("authority", "call_local", "reliable")
+func sync_verified_role(peer_id: int, role_name: String) -> void:
 	if peer_id <= 0:
 		return
 	var role := role_name.to_lower()
@@ -27,6 +38,9 @@ func apply_verified_role(peer_id: int, role_name: String) -> void:
 		return
 	verified_roles[peer_id] = role
 	role_assigned.emit(peer_id, role)
+
+func get_role(peer_id: int) -> String:
+	return str(verified_roles.get(peer_id, "none"))
 
 func revoke_role(peer_id: int) -> void:
 	verified_roles.erase(peer_id)
