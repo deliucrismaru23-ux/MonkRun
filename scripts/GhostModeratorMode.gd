@@ -25,7 +25,7 @@ func _ready() -> void:
 
 func enable_ghost_mode() -> void:
 	var peer_id := multiplayer.get_unique_id()
-	if staff_authority == null or staff_authority.get_role(peer_id) not in ["moderator", "owner"]:
+	if staff_authority == null or staff_authority.get_role(peer_id) not in ["moderator", "owner"] or _owning_player_peer_id() != peer_id:
 		ghost_mode_denied.emit()
 		return
 	if multiplayer.is_server():
