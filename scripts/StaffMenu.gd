@@ -28,7 +28,7 @@ func _ready() -> void:
 	_build_interface()
 	var systems := get_node_or_null("/root/MonkRunStaffSystems")
 	if systems != null and staff_authority == null:
-		staff_authority = systems.staff_authority
+		staff_authority = systems.get("staff_authority")
 	if staff_authority != null:
 		staff_authority.role_assigned.connect(_on_role_assigned)
 		set_verified_staff_role(staff_authority.get_role(multiplayer.get_unique_id()))
