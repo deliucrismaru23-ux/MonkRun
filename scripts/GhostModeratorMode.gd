@@ -52,8 +52,10 @@ func _server_set_ghost(peer_id: int, enabled: bool) -> void:
 		return
 	set_ghost_representation.rpc(peer_id, enabled)
 
-@rpc("authority", "call_local", "reliable")
+@rpc("any_peer", "call_local", "reliable")
 func set_ghost_representation(peer_id: int, enabled: bool) -> void:
+	if not multiplayer.is_server() and multiplayer.get_remote_sender_id() != 1:
+		return
 	var local_peer := multiplayer.get_unique_id()
 	if peer_id != local_peer:
 		# Hide the staff avatar from every other player.
