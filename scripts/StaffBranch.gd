@@ -43,8 +43,10 @@ func _server_set_branch(peer_id: int, enabled: bool) -> void:
 		return
 	apply_branch_state.rpc(role, enabled)
 
-@rpc("authority", "call_local", "reliable")
+@rpc("any_peer", "call_local", "reliable")
 func apply_branch_state(role: String, enabled: bool) -> void:
+	if not multiplayer.is_server() and multiplayer.get_remote_sender_id() != 1:
+		return
 	branch_active = enabled
 	_apply_transformation(role if enabled else "none", enabled)
 
