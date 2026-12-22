@@ -37,8 +37,8 @@ func spawn_player() -> Node3D:
 		player.add_to_group("network_players")
 	spawned_players.append(player)
 	var systems := get_node_or_null("/root/MonkRunStaffSystems")
-	if systems != null and systems.player_registry != null:
-		systems.player_registry.register_player(player)
+	if systems != null and systems.get("player_registry") != null:
+		systems.get("player_registry").register_player(player)
 	player.tree_exiting.connect(_on_player_exiting.bind(player), CONNECT_ONE_SHOT)
 	player_spawned.emit(player)
 	return player
