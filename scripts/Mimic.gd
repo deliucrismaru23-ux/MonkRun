@@ -1,12 +1,13 @@
 extends CharacterBody3D
 
 # MonkRun Mimic prototype.
-# Uses a placeholder avatar until real player avatars/networking are added.
+# Placeholder disguise until player avatars and networking are connected.
 signal revealed
 
 @export var solo_reveal_seconds: float = 60.0
 @export var move_speed: float = 2.4
 @export var detection_range: float = 12.0
+@export var gravity: float = 20.0
 
 enum MimicState { DISGUISED, TRANSFORMING, HUNTING }
 var state: MimicState = MimicState.DISGUISED
@@ -22,9 +23,7 @@ func _ready() -> void:
 	_build_true_form()
 	_add_collision_shape()
 	true_form.visible = false
-	# Solo test scenes can set solo_mode=true in metadata.
-	if bool(get_meta("solo_mode", false)):
-		elapsed = 0.0
+	elapsed = 0.0
 
 func _physics_process(delta: float) -> void:
 	if state == MimicState.DISGUISED:
@@ -34,21 +33,34 @@ func _physics_process(delta: float) -> void:
 		_find_target()
 		if target:
 			_face_target()
-	elif state == MimicState.HUNTING:
-		_find_target()
-		if target:
-			var direction := target.global_position - global_position
-			direction.y = 0.0
-			if direction.length() > 0.2:
-				direction = direction.normalized()
-				velocity.x = direction.x * move_speed
-				velocity.z = direction.z * move_speed
-				look_at(Vector3(target.global_position.x, global_position.y, target.global_position.z), Vector3.UP)
-		if not is_on_floor():
-			velocity.y -= 20.0 * delta
+		return
+
+	if state == MimicState.TRANSFORMING:
+		velocity = Vector3.ZERO
+		return
+
+	# HUNTING: always update physics, even if no target is currently available.
+	_find_target()
+	if target != null and is_instance_valid(target):
+		var direction := target.global_position - global_position
+		direction.y = 0.0
+		if direction.length() > 0.2:
+			direction = direction.normalized()
+			velocity.x = direction.x * move_speed
+			velocity.z = direction.z * move_speed
+			look_at(Vector3(target.global_position.x, global_position.y, target.global_position.z), Vector3.UP)
 		else:
-			velocity.y = 0.0
-		move_and_slide()
+			velocity.x = 0.0
+			velocity.z = 0.0
+	else:
+		velocity.x = 0.0
+		velocity.z = 0.0
+
+	if not is_on_floor():
+		velocity.y -= gravity * delta
+	else:
+		velocity.y = 0.0
+	move_and_slide()
 
 func _find_target() -> void:
 	if target == null or not is_instance_valid(target):
@@ -62,7 +74,7 @@ func _face_target() -> void:
 		if global_position.distance_to(look_point) > 0.1:
 			look_at(look_point, Vector3.UP)
 
-# Call this from a future suspicion/voice-phrase system or accusation button.
+# Call from a future suspicion system or accusation button.
 func accuse_mimic() -> void:
 	if state == MimicState.DISGUISED:
 		reveal_true_form()
@@ -78,8 +90,11 @@ func reveal_true_form() -> void:
 	var tween := create_tween()
 	true_form.scale = Vector3(0.05, 0.05, 0.05)
 	tween.tween_property(true_form, "scale", Vector3.ONE, 0.8).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tween.finished.connect(func(): state = MimicState.HUNTING)
+	tween.finished.connect(_finish_transformation)
 	revealed.emit()
+
+func _finish_transformation() -> void:
+	state = MimicState.HUNTING
 
 func _build_disguise() -> void:
 	fake_body = Node3D.new()
@@ -134,6 +149,7 @@ func _build_true_form() -> void:
 
 func _spawn_torn_remains() -> void:
 	# Two persistent scene objects remain after the transformation.
+	var level := get_tree().current_scene
 	for side in [-1.0, 1.0]:
 		var half := MeshInstance3D.new()
 		var mesh := BoxMesh.new()
@@ -142,7 +158,6 @@ func _spawn_torn_remains() -> void:
 		half.position = Vector3(side * 0.28, 0.55, 0.0)
 		half.rotation.z = side * -0.35
 		half.material_override = _mat(Color(0.28, 0.035, 0.05))
-		var level := get_tree().current_scene
 		if level:
 			level.add_child(half)
 			half.global_position = global_position + Vector3(side * 0.28, 0.55, 0.0)
