@@ -1,6 +1,4 @@
 extends Node
-class_name MonkRunStaffSystems
-
 ## Shared staff/report services available to every game scene.
 ## Staff roles remain NONE until a trusted account service verifies them.
 var staff_authority: MonkRunStaffAuthorityManager
