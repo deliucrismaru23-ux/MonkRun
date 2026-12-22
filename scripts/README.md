@@ -32,7 +32,7 @@ Player and monster models are authored by the project owner. Gameplay scripts mu
 - `OwnerGun.gd` — shared gun cosmetic with server-side owner-only hit validation, player damage hook and self-explosion hook.
 - `GhostModeratorMode.gd` — moderator/owner spectator state, hiding the staff avatar from other clients and showing a translucent local ghost.
 - `StaffReportBoard.gd` — recent report board UI with select, join, claim and resolve actions.
-- `StaffReportService.gd` — server-authoritative live report queue for the current server session.
+- `StaffReportService.gd` — server-authoritative live report queue for the current server session (not yet persistent across server restarts).
 - `StaffRoom.gd` / `scenes/StaffRoom.tscn` — staff-only report room overlay opened from the staff menu.
 - `StaffSystems.gd` — shared autoload for staff authority, player registry and report service.
 - `PlayerCombat.gd` — server-authoritative health, owner-gun death and respawn endpoint.
@@ -64,7 +64,7 @@ Player and monster models are authored by the project owner. Gameplay scripts mu
 10. Add `OwnerGun.gd` to the gun cosmetic, assign the authoritative muzzle and player registry, and implement `server_apply_damage` and `server_force_self_explosion` on the player health/death controller.
 11. Add `GhostModeratorMode.gd` to the staff spectator controller, assign the avatar root and collision nodes, and ensure network player roots are in group `network_players`.
 12. The Staff menu opens `scenes/StaffRoom.tscn`; connect the staff-room entrance/physical room to `StaffRoom.open_staff_room()`. Reports enter the server queue through `ReportManager` and `StaffReportService`.
-13. Add `PlayerCombat.gd` to each networked player root (or expose equivalent methods) and assign its respawn marker. Connect `explosion_requested` to your explosion VFX/audio and `player_died` to round state.
+13. Add `PlayerCombat.gd` as a child of each networked player root, assign its `player_root` and respawn marker, and connect `explosion_requested` to your explosion VFX/audio and `player_died` to round state.
 14. Connect `VoiceChatBridge` only to a consent-based voice provider after microphone permission and privacy disclosures are implemented.
 15. Connect profile, settings, cosmetics and achievements to the relevant laptop/UI panels.
 
