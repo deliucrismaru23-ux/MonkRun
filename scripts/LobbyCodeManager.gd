@@ -1,15 +1,14 @@
 extends Node
 class_name MonkRunLobbyCodeManager
 
-## Lobby-code flow.
-## A matchmaking/directory backend must publish codes and resolve them to a
-## reachable host address. This script deliberately does not pretend a locally
-## generated code is enough to connect players over the internet.
+## Player-facing multiplayer uses lobby codes only.
+## A trusted matchmaking service maps each code to the hidden connection endpoint.
+## Players never enter, copy, or see an IP address in this flow.
 
 signal lobby_code_created(code: String)
-signal lobby_publish_requested(code: String, host_address: String, port: int, max_players: int)
+signal lobby_publish_requested(code: String, port: int, max_players: int)
 signal lobby_lookup_requested(code: String)
-signal lobby_join_started(code: String, address: String, port: int)
+signal lobby_join_started(code: String)
 signal lobby_code_error(message: String)
 
 @export var network_manager: MonkRunNetworkManager
@@ -26,24 +25,23 @@ func _ready() -> void:
 	if network_manager == null:
 		network_manager = get_node_or_null("../NetworkManager") as MonkRunNetworkManager
 
-## Call this after the host has selected a reachable port/address.
-## The returned code must be published through your matchmaking backend.
-func create_lobby_code(host_address: String = "") -> String:
+## Hosts a session and asks the matchmaking service to register its code.
+## The service handles the network endpoint privately.
+func create_lobby_code() -> String:
 	if network_manager == null:
 		lobby_code_error.emit("NetworkManager is not assigned.")
 		return ""
 	if not network_manager.is_hosting:
 		var result := network_manager.host_game(default_port)
 		if result != OK:
-			lobby_code_error.emit("Could not start lobby hosting.")
+			lobby_code_error.emit("Could not create the lobby.")
 			return ""
 	current_lobby_code = _generate_code()
 	lobby_code_created.emit(current_lobby_code)
-	lobby_publish_requested.emit(current_lobby_code, host_address, default_port, max_players)
+	lobby_publish_requested.emit(current_lobby_code, default_port, max_players)
 	return current_lobby_code
 
-## Starts the lookup request. The backend must answer by calling
-## resolve_lobby_code() with the host address and port for this code.
+## Players enter only the lobby code. The directory resolves it in the background.
 func join_lobby_code(raw_code: String) -> bool:
 	var code := _clean_code(raw_code)
 	if not _is_valid_code(code):
@@ -56,21 +54,22 @@ func join_lobby_code(raw_code: String) -> bool:
 	lobby_lookup_requested.emit(code)
 	return true
 
-## Called by the trusted matchmaking backend after it finds a live lobby.
-func resolve_lobby_code(code: String, address: String, port: int = 24560) -> bool:
+## Internal callback for the trusted matchmaking service.
+## connection_host is transport data only; never display it in player UI.
+func resolve_lobby_code(code: String, connection_host: String, port: int = 24560) -> bool:
 	var clean_code := _clean_code(code)
 	if clean_code != pending_join_code or not _is_valid_code(clean_code):
 		return false
-	if address.strip_edges().is_empty() or port < 1 or port > 65535:
+	if connection_host.strip_edges().is_empty() or port < 1 or port > 65535:
 		pending_join_code = ""
-		lobby_code_error.emit("The lobby directory returned an invalid host address.")
+		lobby_code_error.emit("That lobby is unavailable.")
 		return false
-	var result := network_manager.join_game(address.strip_edges(), port)
+	var result := network_manager.join_game(connection_host.strip_edges(), port)
 	if result != OK:
 		pending_join_code = ""
-		lobby_code_error.emit("Could not connect to that lobby.")
+		lobby_code_error.emit("Could not join that lobby.")
 		return false
-	lobby_join_started.emit(clean_code, address.strip_edges(), port)
+	lobby_join_started.emit(clean_code)
 	return true
 
 func reject_lobby_lookup(code: String, reason: String = "Lobby not found or no longer available.") -> void:
