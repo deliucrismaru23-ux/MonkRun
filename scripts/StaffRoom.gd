@@ -13,6 +13,12 @@ class_name MonkRunStaffRoom
 
 func _ready() -> void:
 	visible = false
+	var systems := get_node_or_null("/root/MonkRunStaffSystems")
+	if systems != null:
+		if staff_authority == null:
+			staff_authority = systems.staff_authority
+		if report_service == null:
+			report_service = systems.report_service
 	report_board.configure(staff_authority, report_service, report_rows, status_text)
 	close_button.pressed.connect(close_staff_room)
 	if staff_authority != null:
