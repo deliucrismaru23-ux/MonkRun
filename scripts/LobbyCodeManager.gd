@@ -22,6 +22,7 @@ var current_lobby_code := ""
 var pending_join_code := ""
 
 func _ready() -> void:
+	add_to_group("lobby_code_manager")
 	if network_manager == null:
 		network_manager = get_node_or_null("../NetworkManager") as MonkRunNetworkManager
 
