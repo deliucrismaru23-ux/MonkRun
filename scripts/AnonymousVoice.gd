@@ -27,7 +27,6 @@ func set_anonymous_enabled(enabled: bool) -> void:
 		var options := VOICE_PROFILES.duplicate(true)
 		options.shuffle()
 		current_profile = options[0]
-		voice_profile_selected.emit(current_profile)
 	else:
 		current_profile = {}
 	voice_profile_selected.emit(current_profile)
