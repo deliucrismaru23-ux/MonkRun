@@ -1,8 +1,8 @@
 extends Node3D
 class_name MonkRunStaffBranch
 
-## Attach this to the staff branch scene. Assign the owner's/moderator's existing
-## model roots; this script never creates or edits character meshes.
+## Attach to each networked player's branch item. Existing model roots are assigned
+## in the Inspector; this script does not create or alter any meshes.
 signal transformation_changed(role: String, enabled: bool)
 signal branch_denied
 
@@ -23,10 +23,28 @@ func set_branch_active(enabled: bool) -> void:
 	if not is_multiplayer_authority():
 		return
 	var peer_id := multiplayer.get_unique_id()
-	var role := staff_authority.get_role(peer_id) if staff_authority != null else "none"
+	if multiplayer.is_server():
+		_server_set_branch(peer_id, enabled)
+	else:
+		request_branch.rpc_id(1, enabled)
+
+@rpc("any_peer", "call_remote", "reliable")
+func request_branch(enabled: bool) -> void:
+	if not multiplayer.is_server():
+		return
+	_server_set_branch(multiplayer.get_remote_sender_id(), enabled)
+
+func _server_set_branch(peer_id: int, enabled: bool) -> void:
+	if staff_authority == null:
+		return
+	var role := staff_authority.get_role(peer_id)
 	if enabled and role not in ["owner", "moderator"]:
 		branch_denied.emit()
 		return
+	apply_branch_state.rpc(role, enabled)
+
+@rpc("authority", "call_local", "reliable")
+func apply_branch_state(role: String, enabled: bool) -> void:
 	branch_active = enabled
 	_apply_transformation(role if enabled else "none", enabled)
 
