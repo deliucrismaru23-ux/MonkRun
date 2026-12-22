@@ -16,6 +16,14 @@ signal player_hit(target: Node, damage: int)
 @export_range(1, 100, 1) var damage := 100
 @export var collision_mask := 1
 
+func _ready() -> void:
+	var systems := get_node_or_null("/root/MonkRunStaffSystems")
+	if systems != null:
+		if staff_authority == null:
+			staff_authority = systems.staff_authority
+		if player_registry == null:
+			player_registry = systems.player_registry
+
 func fire(direction: Vector3) -> void:
 	if not is_multiplayer_authority():
 		return
