@@ -20,6 +20,7 @@ func _ready() -> void:
 	add_to_group("horror_mimic")
 	_build_disguise()
 	_build_true_form()
+	_add_collision_shape()
 	true_form.visible = false
 	# Solo test scenes can set solo_mode=true in metadata.
 	if bool(get_meta("solo_mode", false)):
@@ -141,7 +142,21 @@ func _spawn_torn_remains() -> void:
 		half.position = Vector3(side * 0.28, 0.55, 0.0)
 		half.rotation.z = side * -0.35
 		half.material_override = _mat(Color(0.28, 0.035, 0.05))
-		add_child(half)
+		var level := get_tree().current_scene
+		if level:
+			level.add_child(half)
+			half.global_position = global_position + Vector3(side * 0.28, 0.55, 0.0)
+		else:
+			add_child(half)
+
+func _add_collision_shape() -> void:
+	var collision := CollisionShape3D.new()
+	var capsule := CapsuleShape3D.new()
+	capsule.radius = 0.42
+	capsule.height = 2.5
+	collision.shape = capsule
+	collision.position.y = 1.25
+	add_child(collision)
 
 func _mat(color: Color, glow: bool = false) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
