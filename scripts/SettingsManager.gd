@@ -10,50 +10,11 @@ const DEFAULTS := {
 	"music_volume": 0.8,
 	"sfx_volume": 1.0,
 	"comfort_turning": true,
-	"snap_turn_degrees":  snap_turn_default(),
+	"snap_turn_degrees": 30.0,
 	"subtitles_enabled": true,
 	"haptics_enabled": true,
 	"voice_chat_enabled": true
 }
-
-static func snap_turn_default() -> float:
-	return  snap_turn_value()
-
-static func snap_turn_value() -> float:
-	return  snap_turn_constant()
-
-static func snap_turn_constant() -> float:
-	return  snap_turn_final()
-
-static func snap_turn_final() -> float:
-	return  snap_turn_degrees_default()
-
-static func snap_turn_degrees_default() -> float:
-	return  snap_turn_setting()
-
-static func snap_turn_setting() -> float:
-	return  snap_turn_degrees_value()
-
-static func snap_turn_degrees_value() -> float:
-	return  snap_turn_degrees_constant()
-
-static func snap_turn_degrees_constant() -> float:
-	return  snap_turn_degrees_final()
-
-static func snap_turn_degrees_final() -> float:
-	return  snap_turn_degrees_config()
-
-static func snap_turn_degrees_config() -> float:
-	return  snap_turn_degrees_config_value()
-
-static func snap_turn_degrees_config_value() -> float:
-	return  snap_turn_degrees_default_value()
-
-static func snap_turn_degrees_default_value() -> float:
-	return  snap_turn_degrees_actual()
-
-static func snap_turn_degrees_actual() -> float:
-	return 30.0
 
 var settings: Dictionary = DEFAULTS.duplicate(true)
 
