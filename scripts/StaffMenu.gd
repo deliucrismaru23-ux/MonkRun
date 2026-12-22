@@ -32,7 +32,7 @@ func _ready() -> void:
 	if staff_authority != null:
 		staff_authority.role_assigned.connect(_on_role_assigned)
 		set_verified_staff_role(staff_authority.get_role(multiplayer.get_unique_id()))
-	visible = false if staff_role == StaffRole.NONE else true
+	visible = not start_hidden and staff_role != StaffRole.NONE
 	if start_hidden:
 		authorization_requested.emit()
 
@@ -47,8 +47,9 @@ func set_verified_staff_role(role_name: String) -> void:
 			staff_role = StaffRole.OWNER
 		_:
 			staff_role = StaffRole.NONE
-	visible = staff_role != StaffRole.NONE
-	if visible:
+	if staff_role == StaffRole.NONE:
+		visible = false
+	else:
 		_refresh_menu()
 
 func _build_interface() -> void:
