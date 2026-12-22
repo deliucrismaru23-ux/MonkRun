@@ -33,6 +33,8 @@ func spawn_player() -> Node3D:
 	player.global_transform = _get_next_spawn_transform()
 	if not player.is_in_group("player"):
 		player.add_to_group("player")
+	if not player.is_in_group("network_players"):
+		player.add_to_group("network_players")
 	spawned_players.append(player)
 	var systems := get_node_or_null("/root/MonkRunStaffSystems")
 	if systems != null and systems.player_registry != null:
