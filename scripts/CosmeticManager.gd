@@ -11,7 +11,8 @@ signal cosmetic_rejected(reason: String)
 const COSMETIC_CATALOG := {
 	"starter_hat": {"slot": "head", "default_unlocked": true},
 	"red_scarf": {"slot": "neck", "default_unlocked": false},
-	"blue_badge": {"slot": "chest", "default_unlocked": false}
+	"blue_badge": {"slot": "chest", "default_unlocked": false},
+	"owner_gun": {"slot": "handheld", "default_unlocked": true}
 }
 
 func _ready() -> void:
