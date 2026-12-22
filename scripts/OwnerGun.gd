@@ -77,6 +77,8 @@ func _find_player_for_peer(peer_id: int) -> Node:
 			return player
 	return null
 
-@rpc("authority", "call_local", "unreliable")
+@rpc("any_peer", "call_local", "unreliable")
 func broadcast_shot_fx(origin: Vector3, direction: Vector3) -> void:
+	if not multiplayer.is_server() and multiplayer.get_remote_sender_id() != 1:
+		return
 	shot_fx_requested.emit(origin, direction)
