@@ -38,7 +38,7 @@ Player and monster models are authored by the project owner. Gameplay scripts mu
 - `OwnerPen.gd` — tracked pen-tip drawing prototype and local autograph save.
 - `SaveManager.gd` — local JSON save slots.
 - `SettingsManager.gd` — local comfort, audio, subtitles and haptics preferences.
-- `CosmeticManager.gd` — cosmetic unlock/equip logic.
+- `CosmeticManager.gd` — cosmetic unlock/equip logic; `owner_gun` is in the shared catalog and default-unlocked for everyone.
 - `AchievementManager.gd` — local achievement progress.
 - `ReportManager.gd` — report validation and backend handoff signal.
 - `PlayerSessionState.gd` — runtime-only connected-player state.
