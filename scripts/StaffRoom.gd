@@ -11,6 +11,8 @@ class_name MonkRunStaffRoom
 @onready var status_text: Label = $Panel/Layout/Body/Status
 @onready var close_button: Button = $Panel/Layout/CloseButton
 
+signal report_lobby_join_requested(lobby_code: String)
+
 func _ready() -> void:
 	visible = false
 	var systems := get_node_or_null("/root/MonkRunStaffSystems")
@@ -20,6 +22,7 @@ func _ready() -> void:
 		if report_service == null:
 			report_service = systems.report_service
 	report_board.configure(staff_authority, report_service, report_rows, status_text)
+	report_board.join_report_lobby_requested.connect(_on_join_report_lobby)
 	close_button.pressed.connect(close_staff_room)
 	if staff_authority != null:
 		staff_authority.role_assigned.connect(_on_role_assigned)
@@ -40,3 +43,12 @@ func _on_role_assigned(peer_id: int, role: String) -> void:
 		return
 	if role not in ["owner", "moderator"]:
 		close_staff_room()
+
+func _on_join_report_lobby(report_id: String, lobby_code: String) -> void:
+	if lobby_code.strip_edges().is_empty():
+		return
+	var lobby_manager := get_tree().get_first_node_in_group("lobby_code_manager")
+	if lobby_manager != null and lobby_manager.has_method("join_lobby_code"):
+		lobby_manager.call("join_lobby_code", lobby_code)
+	else:
+		report_lobby_join_requested.emit(lobby_code)
