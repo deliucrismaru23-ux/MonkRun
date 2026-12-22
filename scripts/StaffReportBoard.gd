@@ -64,10 +64,10 @@ func _refresh() -> void:
 		var report_id := str(report.get("id", ""))
 		var row := VBoxContainer.new()
 		var title := Label.new()
-		title.text = "%s  |  %s  |  %s" % [str(report.get("target_name", "Unknown")), str(report.get("category", "other")), str(report.get("status", "waiting")).to_upper()]
+		title.text = "Player #%s  |  %s  |  %s" % [str(report.get("target_peer_id", "?")), str(report.get("category", "other")), str(report.get("status", "waiting")).to_upper()]
 		row.add_child(title)
 		var meta := Label.new()
-		meta.text = "Reporter: %s   Lobby: %s   Mode: %s" % [str(report.get("reporter_name", "Unknown")), str(report.get("lobby_code", "—")), str(report.get("mode", "Unknown"))]
+		meta.text = "Reported by #%s   Lobby: %s   Mode: %s" % [str(report.get("reporter_peer_id", "?")), str(report.get("lobby_code", "—")), str(report.get("mode", "Unknown"))]
 		row.add_child(meta)
 		var buttons := HBoxContainer.new()
 		var inspect := Button.new()
