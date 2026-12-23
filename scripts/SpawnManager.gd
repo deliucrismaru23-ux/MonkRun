@@ -50,7 +50,7 @@ func _attach_role_name_tag(player: Node3D) -> void:
 	var tag := MonkRunPlayerNameTag.new()
 	tag.name = "RoleNameTag"
 	player.add_child(tag)
-	tag.set_identity(str(player.get_meta("display_name", player.name)), player.get_multiplayer_authority())
+	tag.set_player_identity(str(player.get_meta("display_name", player.name)), player.get_multiplayer_authority())
 
 func despawn_player(player: Node3D) -> void:
 	if not is_instance_valid(player):
