@@ -93,3 +93,14 @@ A script being committed does not mean Godot has parsed or runtime-tested it. Im
 - The server's trusted account verification must call `StaffAuthorityManager.apply_verified_role(peer_id, "content_creator" | "moderator" | "owner")`. Never accept a role supplied by the client.
 - Set each spawned player's `display_name` metadata (or call its `RoleNameTag.set_display_name(name)`) when the server profile/name sync arrives. The tag is hidden for players without one of the three verified roles.
 - The label is text-only; it does not create or alter any player model.
+
+
+## Lobby computer and player colour
+
+- `LobbyController.gd` creates the local player spawn point, model attachment points for the computer and keyboard, and the colour customisation interface.
+- `LobbyComputer.gd` provides the computer UI and validates RGB-style codes in the existing MonkRun `R-G-B` format (each channel 0–9).
+- The colour is applied to the player scene's mesh materials and saved locally in `user://monkrun_lobby_profile.json`.
+- `Main.gd` automatically looks for `res://models/player/MonkRunPlayer.glb`; alternatively assign a complete player scene in the Main scene Inspector.
+- Assign the owner's computer and keyboard PackedScenes to the exported fields on Main. The scripts intentionally do not generate or replace their 3D models.
+- The colour change emits `player_colour_changed(code, colour)` for the network layer to replicate. Multiplayer colour replication and VR hand/ray interaction with the computer still need to be connected and tested; the current UI is a functional local prototype.
+- The model file must actually exist in the repository at `models/player/MonkRunPlayer.glb` (or be assigned manually). The current GitHub main branch did not return that file when checked.
