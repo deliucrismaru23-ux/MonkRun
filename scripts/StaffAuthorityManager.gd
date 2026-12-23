@@ -7,7 +7,7 @@ signal role_verification_requested(peer_id: int)
 signal role_assigned(peer_id: int, role: String)
 signal action_denied(peer_id: int, action: String)
 
-enum Role { NONE, MODERATOR, OWNER }
+enum Role { NONE, CONTENT_CREATOR, MODERATOR, OWNER }
 
 var verified_roles: Dictionary = {}
 
@@ -18,13 +18,11 @@ func request_role_verification(peer_id: int) -> void:
 
 ## Only call this after the trusted backend has verified the account.
 func apply_verified_role(peer_id: int, role_name: String) -> void:
-	# This method is called only by the dedicated server after account verification.
 	if not multiplayer.is_server() or peer_id <= 0:
 		return
 	var role := role_name.to_lower()
-	if role != "moderator" and role != "owner":
-		rpc("sync_verified_role", peer_id, "none")
-		return
+	if role not in ["content_creator", "moderator", "owner"]:
+		role = "none"
 	rpc("sync_verified_role", peer_id, role)
 
 @rpc("authority", "call_local", "reliable")
@@ -32,7 +30,7 @@ func sync_verified_role(peer_id: int, role_name: String) -> void:
 	if peer_id <= 0:
 		return
 	var role := role_name.to_lower()
-	if role != "moderator" and role != "owner":
+	if role not in ["content_creator", "moderator", "owner"]:
 		verified_roles.erase(peer_id)
 		role_assigned.emit(peer_id, "none")
 		return
