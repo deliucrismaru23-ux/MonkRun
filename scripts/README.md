@@ -84,3 +84,12 @@ These are intentionally not faked by local scripts:
 ## Testing rule
 
 A script being committed does not mean Godot has parsed or runtime-tested it. Import/sync the repository, open the project in Godot 4.8, check the Output panel, then test one system at a time. Fix all reported errors before wiring in the next dependent system.
+
+
+## Floating role name tags
+
+- `PlayerNameTag.gd` creates a billboard Label3D above the player for verified Content Creators, Moderators and the Owner.
+- `SpawnManager.gd` attaches the tag to spawned player roots automatically.
+- The server's trusted account verification must call `StaffAuthorityManager.apply_verified_role(peer_id, "content_creator" | "moderator" | "owner")`. Never accept a role supplied by the client.
+- Set each spawned player's `display_name` metadata (or call its `RoleNameTag.set_display_name(name)`) when the server profile/name sync arrives. The tag is hidden for players without one of the three verified roles.
+- The label is text-only; it does not create or alter any player model.
