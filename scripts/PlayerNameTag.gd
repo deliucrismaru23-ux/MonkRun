@@ -70,7 +70,7 @@ func _create_label() -> void:
 	if not head_anchor_path.is_empty() and player_root != null:
 		var anchor := player_root.get_node_or_null(head_anchor_path) as Node3D
 		if anchor != null:
-			global_position = anchor.global_position + Vector3.UP * 0.32
+			role_label.position = player_root.to_local(anchor.global_position) + Vector3.UP * 0.32
 
 func _on_role_assigned(changed_peer_id: int, role_name: String) -> void:
 	if changed_peer_id != peer_id:
