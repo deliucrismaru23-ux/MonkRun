@@ -1,6 +1,5 @@
 [gd_scene load_steps=4 format=3]
 
-[ext_resource type="Script" path="res://scripts/Mimic.gd" id="1_mimic"]
 [ext_resource type="Script" path="res://scripts/Horror.gd" id="2_horror"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_floor"]
@@ -15,9 +14,6 @@ script = ExtResource("2_horror")
 position = Vector3(0, -0.1, 0)
 shape = SubResource("BoxShape3D_floor")
 
-[node name="Mimic" type="CharacterBody3D" parent="."]
-position = Vector3(0, 0, 0)
-script = ExtResource("1_mimic")
 
 [node name="PlayerTestTarget" type="Marker3D" parent="."]
 position = Vector3(0, 0, 7)
