@@ -1,13 +1,37 @@
 extends Node3D
 
-## Empty visual starting scene. The project owner supplies all environment,
-## player, monster and prop models separately. This script creates no meshes.
+## Main entry scene. The owner supplies the lobby, computer, keyboard and player models.
+## This script creates only attachment points and the local lobby customisation system.
+
+@export var player_scene: PackedScene
+@export var computer_model_scene: PackedScene
+@export var keyboard_model_scene: PackedScene
+
+var lobby_controller: MonkRunLobbyController
 
 func _ready() -> void:
 	_add_world_environment()
 	_add_preview_camera()
 	_add_lighting()
+	_add_lobby()
 
+func _add_lobby() -> void:
+	lobby_controller = MonkRunLobbyController.new()
+	lobby_controller.name = "LobbyController"
+	lobby_controller.player_scene = _resolve_player_scene()
+	lobby_controller.computer_model_scene = computer_model_scene
+	lobby_controller.keyboard_model_scene = keyboard_model_scene
+	add_child(lobby_controller)
+
+func _resolve_player_scene() -> PackedScene:
+	if player_scene != null:
+		return player_scene
+	var model_path := "res://models/player/MonkRunPlayer.glb"
+	if ResourceLoader.exists(model_path):
+		var loaded := load(model_path)
+		if loaded is PackedScene:
+			return loaded as PackedScene
+	return null
 
 func _add_world_environment() -> void:
 	var world_environment := WorldEnvironment.new()
@@ -20,7 +44,6 @@ func _add_world_environment() -> void:
 	world_environment.environment = environment
 	add_child(world_environment)
 
-
 func _add_preview_camera() -> void:
 	var camera := Camera3D.new()
 	camera.name = "PreviewCamera"
@@ -31,7 +54,6 @@ func _add_preview_camera() -> void:
 	add_child(camera)
 	camera.look_at(Vector3.ZERO, Vector3.UP)
 	camera.make_current()
-
 
 func _add_lighting() -> void:
 	var light := DirectionalLight3D.new()
