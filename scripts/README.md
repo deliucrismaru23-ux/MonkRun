@@ -104,3 +104,19 @@ A script being committed does not mean Godot has parsed or runtime-tested it. Im
 - Assign the owner's computer and keyboard PackedScenes to the exported fields on Main. The scripts intentionally do not generate or replace their 3D models.
 - The colour change emits `player_colour_changed(code, colour)` for the network layer to replicate. Multiplayer colour replication and VR hand/ray interaction with the computer still need to be connected and tested; the current UI is a functional local prototype.
 - The model file must actually exist in the repository at `models/player/MonkRunPlayer.glb` (or be assigned manually). The current GitHub main branch did not return that file when checked.
+
+
+## Creator camera (local-only)
+
+- `CreatorCamera.gd` renders a third-person camera into a private SubViewport picture-in-picture preview on the local player's client.
+- Attach it under the local player rig, assign `follow_target` to the player's camera-follow target, and optionally assign the owner's camera prop PackedScene to `camera_prop_scene`.
+- Set `owner_peer_id` to the owning peer ID when this node is present in a replicated scene. Other peers free the camera node immediately; do not spawn this node as a shared network object.
+- Connect local controller input to `rotate_camera(yaw_delta, pitch_delta)`, `set_zoom_distance(distance)`, `set_follow_enabled(enabled)` and `set_preview_visible(enabled)`. The methods are exposed; VR input mapping still needs to be wired to the project's XR controller actions.
+- The picture-in-picture preview is local UI only. It does not record video or create a stream/recording file. Native Quest capture/recording needs a separate platform integration.
+
+## Loading screen and logo slot
+
+- `LoadingScreen.gd` creates a loading overlay with a logo texture slot, optional background texture, progress bar, status text and rotating MonkRun gameplay tips.
+- Add it to the loading scene or instantiate it before asynchronous scene/resource loading. Assign the owner's logo and background textures in the Inspector, call `set_progress(percent, status)` as loading advances, and call `finish_loading()` when the destination scene is ready.
+- If no logo is assigned, it displays the text title MONKRUN. If no background is assigned, it uses a dark fallback background.
+- The script does not create the final logo artwork or background illustration; those remain owner-supplied assets.
