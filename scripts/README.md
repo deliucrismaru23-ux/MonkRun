@@ -120,3 +120,19 @@ A script being committed does not mean Godot has parsed or runtime-tested it. Im
 - Add it to the loading scene or instantiate it before asynchronous scene/resource loading. Assign the owner's logo and background textures in the Inspector, call `set_progress(percent, status)` as loading advances, and call `finish_loading()` when the destination scene is ready.
 - If no logo is assigned, it displays the text title MONKRUN. If no background is assigned, it uses a dark fallback background.
 - The script does not create the final logo artwork or background illustration; those remain owner-supplied assets.
+
+
+## XR player rig and tracked avatar pose
+
+- `XRPlayerRig.gd` is the CharacterBody3D controller for the local Quest player. Use it on a CharacterBody3D wrapper scene; do not attach it directly to a plain imported GLB root unless that root inherits CharacterBody3D.
+- The wrapper scene must contain an `XROrigin3D`, an `XRCamera3D`, and left/right `XRController3D` nodes. Assign those references in the Inspector.
+- Add the imported player GLB as the visual child of the wrapper. Assign `model_root` and the model's head, left-hand and right-hand pose targets. Pose targets should be `BoneAttachment3D` nodes attached to the corresponding bones in the model's Skeleton3D, or another rig-specific IK target setup.
+- Add left/right hand-contact `Area3D` nodes following the tracked controllers. Their collision masks should detect world geometry only. The player wrapper needs a collision shape and must collide with the world.
+- The controller moves the CharacterBody3D using tracked-hand pushes and updates the assigned head/hand pose targets. It sends root/head/hand transforms to other peers with an unreliable authority RPC when multiplayer is active. Player scene authority must be assigned to the owning peer by the spawn/network layer.
+- `XRPlayerRig.gd` does not guess bone names or build a skeleton/IK rig. Those assignments depend on the exact player model skeleton and must be wired after inspecting the imported rig.
+- OpenXR must be enabled and configured in the Godot project and Android export settings; the script alone does not initialise Quest tracking.
+
+## Mimic monster model asset status
+
+- `Mimic.gd` exposes `disguise_root` and `true_form_root` Node3D slots for the owner's imported Mimic appearance. Add the imported model scene under the matching visual root and assign the roots in the Mimic scene Inspector.
+- The uploaded `PBR-Hueco.zip` contains only PBR texture maps (BaseColor, Height, Metallic, Normal and Roughness); it does not contain a GLB, GLTF, BLEND or other mesh/model file. These textures can be used to build a material for the Mimic once its mesh is supplied, but they cannot create the monster geometry by themselves.
