@@ -41,7 +41,7 @@ func _ready() -> void:
 		current_role = authority.get_role(peer_id)
 	_refresh_label()
 
-func set_identity(new_display_name: String, new_peer_id: int = 0) -> void:
+func set_player_identity(new_display_name: String, new_peer_id: int = 0) -> void:
 	display_name = new_display_name.strip_edges().substr(0, 16)
 	if display_name.is_empty():
 		display_name = "Player"
@@ -50,7 +50,7 @@ func set_identity(new_display_name: String, new_peer_id: int = 0) -> void:
 	_refresh_label()
 
 func set_display_name(new_display_name: String) -> void:
-	set_identity(new_display_name, peer_id)
+	set_player_identity(new_display_name, peer_id)
 
 func _create_label() -> void:
 	if role_label != null:
