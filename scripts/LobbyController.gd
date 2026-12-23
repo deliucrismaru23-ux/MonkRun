@@ -14,6 +14,10 @@ signal player_colour_changed(code: String, colour: Color)
 @export var computer_position := Vector3(0.0, 1.0, -1.6)
 @export var keyboard_position := Vector3(0.0, 0.82, -1.15)
 
+## Mesh, node, or material names containing these words are never colour-tinted.
+## Name the face/belly mesh or material accordingly in your imported model.
+@export var protected_colour_keywords: PackedStringArray = ["face", "belly"]
+
 const PROFILE_PATH := "user://monkrun_lobby_profile.json"
 var local_player: Node3D
 var computer_ui: MonkRunLobbyComputer
@@ -87,11 +91,22 @@ func _apply_player_colour(root: Node, code: String) -> void:
 	_apply_colour_recursive(root, tint)
 
 func _apply_colour_recursive(node: Node, tint: Color) -> void:
+	if _is_colour_protected(node.name):
+		return
+
 	if node is MeshInstance3D:
 		var mesh_instance := node as MeshInstance3D
 		if mesh_instance.mesh != null:
 			for surface_index in range(mesh_instance.mesh.get_surface_count()):
+				var surface_name := mesh_instance.mesh.surface_get_name(surface_index)
 				var source := mesh_instance.get_active_material(surface_index)
+
+				# Keep specifically named face/belly surfaces and materials unchanged.
+				if _is_colour_protected(surface_name):
+					continue
+				if source != null and _is_colour_protected(source.resource_name):
+					continue
+
 				var material: Material
 				if source is StandardMaterial3D:
 					material = (source as StandardMaterial3D).duplicate()
@@ -104,8 +119,17 @@ func _apply_colour_recursive(node: Node, tint: Color) -> void:
 					standard.albedo_color = tint
 					material = standard
 				mesh_instance.set_surface_override_material(surface_index, material)
+
 	for child in node.get_children():
 		_apply_colour_recursive(child, tint)
+
+
+func _is_colour_protected(value: String) -> bool:
+	var lowered := value.to_lower()
+	for keyword in protected_colour_keywords:
+		if not keyword.strip_edges().is_empty() and keyword.to_lower() in lowered:
+			return true
+	return false
 
 func _load_profile() -> void:
 	if not FileAccess.file_exists(PROFILE_PATH):
