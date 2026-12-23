@@ -39,9 +39,18 @@ func spawn_player() -> Node3D:
 	var systems := get_node_or_null("/root/MonkRunStaffSystems")
 	if systems != null and systems.get("player_registry") != null:
 		systems.get("player_registry").register_player(player)
+	_attach_role_name_tag(player)
 	player.tree_exiting.connect(_on_player_exiting.bind(player), CONNECT_ONE_SHOT)
 	player_spawned.emit(player)
 	return player
+
+func _attach_role_name_tag(player: Node3D) -> void:
+	if player.get_node_or_null("RoleNameTag") != null:
+		return
+	var tag := MonkRunPlayerNameTag.new()
+	tag.name = "RoleNameTag"
+	player.add_child(tag)
+	tag.set_identity(str(player.get_meta("display_name", player.name)), player.get_multiplayer_authority())
 
 func despawn_player(player: Node3D) -> void:
 	if not is_instance_valid(player):
