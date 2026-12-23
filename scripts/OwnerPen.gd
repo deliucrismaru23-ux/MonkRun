@@ -70,19 +70,7 @@ func _end_stroke() -> void:
 	if current_points.size() >= 2:
 		var completed := current_points.duplicate()
 		strokes.append(completed)
-		_render_stroke(completed)
 	current_points.clear()
-
-func _render_stroke(points: Array[Vector3]) -> void:
-	var line := MeshInstance3D.new()
-	line.name = "AutographStroke"
-	var immediate := ImmediateMesh.new()
-	immediate.surface_begin(Mesh.PRIMITIVE_LINE_STRIP, _ink_material())
-	for point in points:
-		immediate.surface_add_vertex(point)
-	immediate.surface_end()
-	line.mesh = immediate
-	ink_root.add_child(line)
 
 # Local prototype save only. Online permanent signatures require server storage
 # and server-side owner verification; this function does not provide that.
