@@ -136,3 +136,13 @@ A script being committed does not mean Godot has parsed or runtime-tested it. Im
 
 - `Mimic.gd` exposes `disguise_root` and `true_form_root` Node3D slots for the owner's imported Mimic appearance. Add the imported model scene under the matching visual root and assign the roots in the Mimic scene Inspector.
 - The uploaded `PBR-Hueco.zip` contains only PBR texture maps (BaseColor, Height, Metallic, Normal and Roughness); it does not contain a GLB, GLTF, BLEND or other mesh/model file. These textures can be used to build a material for the Mimic once its mesh is supplied, but they cannot create the monster geometry by themselves.
+
+
+## Voice consent and Mimic voice feature
+
+- `VoiceChatBridge.gd` requires microphone consent before voice chat can be enabled.
+- Mimic voice imitation has an additional separate opt-in: call `set_voice_mimic_consent(true)` only after the player actively accepts the dedicated in-game choice. Accepting the general Terms or enabling ordinary voice chat is not enough.
+- Use `may_use_voice_for_mimic()` as the final gate before sending audio to a Mimic voice-processing provider. It returns false unless microphone consent, separate Mimic consent, voice chat and provider connection are all active.
+- Revoking microphone consent disables voice chat and clears Mimic voice consent. The player must opt in again if they later want the feature.
+- See `TERMS_AND_CONDITIONS.md` for the intended player-facing disclosure. The live voice capture, voice-processing provider, secure transport, retention controls and moderation are not implemented by this bridge.
+- `PEN1.glb` is the owner pen cosmetic supplied by the project owner. Import it at `res://models/cosmetics/owner_pen.glb` and assign it to the Owner Pen cosmetic scene; the current script handles pen interaction logic, not the model import.
