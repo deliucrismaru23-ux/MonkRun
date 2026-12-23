@@ -9,12 +9,22 @@ signal voice_provider_status_changed(connected: bool, message: String)
 
 var voice_chat_enabled := false
 var microphone_consent := false
+var voice_mimic_consent := false
 var provider_connected := false
 
 func set_microphone_consent(consented: bool) -> void:
 	microphone_consent = consented
 	if not consented:
+		voice_mimic_consent = false
 		set_voice_chat_enabled(false)
+
+## Voice imitation is a separate, optional opt-in. It never follows automatically
+## from accepting the general Terms and Conditions.
+func set_voice_mimic_consent(consented: bool) -> void:
+	voice_mimic_consent = consented and microphone_consent
+
+func may_use_voice_for_mimic() -> bool:
+	return microphone_consent and voice_mimic_consent and voice_chat_enabled and provider_connected
 
 func set_voice_chat_enabled(enabled: bool) -> bool:
 	if enabled and not microphone_consent:
