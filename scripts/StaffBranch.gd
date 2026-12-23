@@ -10,6 +10,7 @@ signal branch_denied
 @export var owner_look: Node3D
 @export var moderator_look: Node3D
 @export var normal_look: Node3D
+@export var animation_controller: Node
 
 var branch_active := false
 
@@ -55,6 +56,8 @@ func apply_branch_state(role: String, enabled: bool) -> void:
 	_apply_transformation(role if enabled else "none", enabled)
 
 func _apply_transformation(role: String, enabled: bool) -> void:
+	if animation_controller != null and animation_controller.has_method("play_staff_transform"):
+		animation_controller.call("play_staff_transform", role, enabled)
 	if normal_look != null:
 		normal_look.visible = not enabled
 	if owner_look != null:
