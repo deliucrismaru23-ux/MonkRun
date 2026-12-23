@@ -1,8 +1,8 @@
 extends Node3D
 class_name MonkRunStaffBranch
 
-## Attach to each networked player's branch item. Existing model roots are assigned
-## in the Inspector; this script does not create or alter any meshes.
+## Attach to each networked player's branch item. Loads the user's Stick 9 GLB
+## as a child without modifying its mesh or texture.
 signal transformation_changed(role: String, enabled: bool)
 signal branch_denied
 
@@ -11,10 +11,13 @@ signal branch_denied
 @export var moderator_look: Node3D
 @export var normal_look: Node3D
 @export var animation_controller: Node
+@export_file("*.glb") var branch_model_path := "res://models/items/owner_moderator_branch.glb"
 
 var branch_active := false
+var branch_model: Node3D
 
 func _ready() -> void:
+	_load_branch_model()
 	var systems := get_node_or_null("/root/MonkRunStaffSystems")
 	if systems != null and staff_authority == null:
 		staff_authority = systems.get("staff_authority")
@@ -22,6 +25,26 @@ func _ready() -> void:
 		owner_look.visible = false
 	if moderator_look != null:
 		moderator_look.visible = false
+
+func _load_branch_model() -> void:
+	if branch_model != null:
+		return
+	if not ResourceLoader.exists(branch_model_path):
+		push_warning("MonkRun Stick 9 asset is missing: " + branch_model_path)
+		return
+	var packed := load(branch_model_path) as PackedScene
+	if packed == null:
+		push_error("Stick 9 could not be loaded as a GLB PackedScene.")
+		return
+	var instance := packed.instantiate()
+	if not instance is Node3D:
+		instance.queue_free()
+		push_error("Stick 9 GLB root must be a Node3D.")
+		return
+	branch_model = instance as Node3D
+	branch_model.name = "Stick9BranchModel"
+	add_child(branch_model)
+	branch_model.transform = Transform3D.IDENTITY
 
 func set_branch_active(enabled: bool) -> void:
 	var peer_id := multiplayer.get_unique_id()
