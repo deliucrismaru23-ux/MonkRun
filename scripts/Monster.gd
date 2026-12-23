@@ -1,7 +1,8 @@
 extends CharacterBody3D
 
-# First MonkRun horror monster prototype.
-# Chases any node placed in the "player" group when close enough.
+## Monster gameplay controller with no built-in visual model.
+## Add the project owner's monster scene as a child of this CharacterBody3D.
+
 @export var move_speed: float = 2.8
 @export var detection_range: float = 11.0
 @export var lose_range: float = 16.0
@@ -11,9 +12,11 @@ var chasing := false
 var patrol_direction := 1.0
 var patrol_timer := 0.0
 
+
 func _ready() -> void:
-	_build_appearance()
 	add_to_group("horror_monster")
+	_ensure_collision_shape()
+
 
 func _physics_process(delta: float) -> void:
 	if target == null or not is_instance_valid(target):
@@ -48,46 +51,12 @@ func _physics_process(delta: float) -> void:
 		velocity.y = 0.0
 	move_and_slide()
 
-func _build_appearance() -> void:
-	var body_material := StandardMaterial3D.new()
-	body_material.albedo_color = Color(0.12, 0.055, 0.075)
-	body_material.roughness = 0.9
 
-	var body := MeshInstance3D.new()
-	var body_mesh := CapsuleMesh.new()
-	body_mesh.radius = 0.48
-	body_mesh.height = 2.5
-	body.mesh = body_mesh
-	body.position.y = 1.25
-	body.material_override = body_material
-	add_child(body)
-
-	var head := MeshInstance3D.new()
-	var head_mesh := SphereMesh.new()
-	head_mesh.radius = 0.58
-	head_mesh.height = 1.16
-	head.mesh = head_mesh
-	head.position = Vector3(0.0, 2.55, -0.02)
-	head.material_override = body_material
-	add_child(head)
-
-	var eye_material := StandardMaterial3D.new()
-	eye_material.albedo_color = Color(1.0, 0.08, 0.025)
-	eye_material.emission_enabled = true
-	eye_material.emission = Color(1.0, 0.025, 0.005)
-	eye_material.emission_energy_multiplier = 2.0
-
-	for x in [-0.22, 0.22]:
-		var eye := MeshInstance3D.new()
-		var eye_mesh := SphereMesh.new()
-		eye_mesh.radius = 0.105
-		eye_mesh.height = 0.21
-		eye.mesh = eye_mesh
-		eye.position = Vector3(x, 2.62, -0.52)
-		eye.material_override = eye_material
-		add_child(eye)
-
+func _ensure_collision_shape() -> void:
+	if get_node_or_null("CollisionShape3D") != null:
+		return
 	var collider := CollisionShape3D.new()
+	collider.name = "CollisionShape3D"
 	var shape := CapsuleShape3D.new()
 	shape.radius = 0.45
 	shape.height = 2.5

@@ -6,7 +6,7 @@ Target: standalone Meta Quest 2
 
 ## Model ownership boundary
 
-Player and monster models are authored by the project owner. Gameplay scripts must reference exported Node3D/NodePath interfaces and must not generate, replace, resize, or redesign those models.
+All player, monster, cosmetic, prop and environment models are authored and supplied by the project owner. The repository intentionally contains no model meshes or placeholder 3D geometry. Gameplay scripts expose Node3D attachment points and must not generate, replace, resize or redesign visual assets.
 
 ## Existing core scripts
 
@@ -22,8 +22,8 @@ Player and monster models are authored by the project owner. Gameplay scripts mu
 - `RoundTimer.gd` — reusable round countdown.
 - `HorrorObjectiveManager.gd` — objective state and progress.
 - `PuzzleInteractable.gd` — interaction endpoint for custom puzzle scenes.
-- `Mimic.gd` — current prototype Mimic movement and reveal logic. Its placeholder visual methods are not final; replace the model hookup only when the owner's model is ready.
-- `MimicBehaviourController.gd` — separate behaviour-state interface for copied identity, glitches and hunt targeting.
+- `Mimic.gd` — model-free Mimic movement and reveal logic; assign owner-created disguise and true-form roots.
+- `MimicBehaviourController.gd` — behaviour-state interface for copied identity, glitches and hunt targeting.
 - `MimicSuspicionManager.gd` — player-triggered suspicion and accusation logic; no always-on voice listening.
 - `PlayerMovementRecorder.gd` — short in-memory movement samples for AI behaviour.
 - `StaffMenu.gd` — moderator/owner UI presentation.
@@ -46,9 +46,11 @@ Player and monster models are authored by the project owner. Gameplay scripts mu
 - `AchievementManager.gd` — local achievement progress.
 - `ReportManager.gd` — report validation and backend handoff signal.
 - `PlayerSessionState.gd` — runtime-only connected-player state.
-- `Monster.gd` — basic monster chase/patrol prototype. Use the owner's monster model separately.
-- `Horror.gd` — current horror test scene controller.
-- `Main.gd` — current starting/preview scene.
+- `Monster.gd` — model-free monster chase/patrol controller; attach the owner's monster model separately.
+- `Horror.gd` — horror test scene controller.
+- `Main.gd` — empty visual starting scene with camera, environment and lighting only.
+- `ModelAnimationController.gd` — animation playback interface for owner-authored rigs and AnimationPlayers.
+- `CosmeticMotion.gd` — optional procedural motion for owner-authored cosmetic nodes.
 
 ## Integration order
 
@@ -58,7 +60,7 @@ Player and monster models are authored by the project owner. Gameplay scripts mu
 4. Add `NetworkManager`, `LobbyCodeManager`, and `MatchmakingDirectoryBridge` to the session/laptop scene. Connect directory signals to a real service before expecting public lobby codes to work.
 5. Connect `ModeRoundController` to the authoritative session player list. Do not let a client decide online roles or winners.
 6. Connect horror puzzle interactions to `HorrorObjectiveManager`; connect objective completion to the round flow.
-7. Attach the Mimic behaviour/suspicion controllers to the horror systems and route their signals to the owner's Mimic model. Do not let the behaviour controller create meshes.
+7. Assign the owner's Mimic disguise and true-form Node3D roots to `Mimic.gd`; the script contains no visual placeholders.
 8. `MonkRunStaffSystems` is registered as an autoload and provides shared authority, player registry and report-service nodes. Obtain staff roles from a trusted account service on the server, then call `StaffAuthorityManager.apply_verified_role`; never call it from a client.
 9. Add `StaffBranch.gd` to the branch scene and assign the existing normal/owner/moderator model roots. Only verified owner/moderator roles can activate it.
 10. Add `OwnerGun.gd` to the gun cosmetic, assign the authoritative muzzle and player registry, and implement `server_apply_damage` and `server_force_self_explosion` on the player health/death controller.
