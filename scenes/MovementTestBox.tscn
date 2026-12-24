@@ -1,4 +1,4 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/XRPlayerRig.gd" id="1_rig"]
 
@@ -19,6 +19,9 @@ size = Vector3(14, 0.4, 14)
 
 [sub_resource type="BoxMesh" id="Mesh_wall"]
 size = Vector3(14, 3, 0.4)
+
+[sub_resource type="BoxMesh" id="Mesh_block"]
+size = Vector3(1.5, 1.5, 1.5)
 
 [node name="MovementTestBox" type="Node3D"]
 
@@ -72,7 +75,7 @@ position = Vector3(-2, 0.65, -1)
 shape = SubResource("Box_block")
 
 [node name="Visual" type="MeshInstance3D" parent="World/BlockLow"]
-mesh = SubResource("Box_block")
+mesh = SubResource("Mesh_block")
 
 [node name="BlockHigh" type="StaticBody3D" parent="World"]
 position = Vector3(2, 1.25, -2)
