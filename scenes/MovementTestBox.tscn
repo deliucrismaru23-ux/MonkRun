@@ -1,0 +1,129 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/XRPlayerRig.gd" id="1_rig"]
+
+[sub_resource type="BoxShape3D" id="Box_floor"]
+size = Vector3(14, 0.4, 14)
+
+[sub_resource type="BoxShape3D" id="Box_wall"]
+size = Vector3(14, 3, 0.4)
+
+[sub_resource type="BoxShape3D" id="Box_side_wall"]
+size = Vector3(0.4, 3, 14)
+
+[sub_resource type="BoxShape3D" id="Box_block"]
+size = Vector3(1.5, 1.5, 1.5)
+
+[sub_resource type="BoxMesh" id="Mesh_floor"]
+size = Vector3(14, 0.4, 14)
+
+[sub_resource type="BoxMesh" id="Mesh_wall"]
+size = Vector3(14, 3, 0.4)
+
+[node name="MovementTestBox" type="Node3D"]
+
+[node name="World" type="Node3D" parent="."]
+
+[node name="Floor" type="StaticBody3D" parent="World"]
+position = Vector3(0, -0.2, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/Floor"]
+shape = SubResource("Box_floor")
+
+[node name="Visual" type="MeshInstance3D" parent="World/Floor"]
+mesh = SubResource("Mesh_floor")
+
+[node name="BackWall" type="StaticBody3D" parent="World"]
+position = Vector3(0, 1.5, -7)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/BackWall"]
+shape = SubResource("Box_wall")
+
+[node name="Visual" type="MeshInstance3D" parent="World/BackWall"]
+mesh = SubResource("Mesh_wall")
+
+[node name="FrontWall" type="StaticBody3D" parent="World"]
+position = Vector3(0, 1.5, 7)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/FrontWall"]
+shape = SubResource("Box_wall")
+
+[node name="Visual" type="MeshInstance3D" parent="World/FrontWall"]
+mesh = SubResource("Mesh_wall")
+
+[node name="LeftWall" type="StaticBody3D" parent="World"]
+position = Vector3(-7, 1.5, 0)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/LeftWall"]
+shape = SubResource("Box_side_wall")
+
+[node name="RightWall" type="StaticBody3D" parent="World"]
+position = Vector3(7, 1.5, 0)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/RightWall"]
+shape = SubResource("Box_side_wall")
+
+[node name="BlockLow" type="StaticBody3D" parent="World"]
+position = Vector3(-2, 0.65, -1)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/BlockLow"]
+shape = SubResource("Box_block")
+
+[node name="Visual" type="MeshInstance3D" parent="World/BlockLow"]
+mesh = SubResource("Box_block")
+
+[node name="BlockHigh" type="StaticBody3D" parent="World"]
+position = Vector3(2, 1.25, -2)
+scale = Vector3(1, 1.7, 1)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/BlockHigh"]
+shape = SubResource("Box_block")
+
+[node name="Visual" type="MeshInstance3D" parent="World/BlockHigh"]
+mesh = SubResource("Box_block")
+
+[node name="StepPlatform" type="StaticBody3D" parent="World"]
+position = Vector3(0, 0.45, 2.5)
+scale = Vector3(2.5, 0.5, 1.5)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/StepPlatform"]
+shape = SubResource("Box_block")
+
+[node name="Visual" type="MeshInstance3D" parent="World/StepPlatform"]
+mesh = SubResource("Box_block")
+
+[node name="Player" type="CharacterBody3D" parent="."]
+position = Vector3(0, 1, 4)
+script = ExtResource("1_rig")
+xr_origin = NodePath("XROrigin3D")
+head_camera = NodePath("XROrigin3D/XRCamera3D")
+left_controller = NodePath("XROrigin3D/LeftHand")
+right_controller = NodePath("XROrigin3D/RightHand")
+head_pose_target = NodePath("XROrigin3D/XRCamera3D")
+left_hand_pose_target = NodePath("XROrigin3D/LeftHand")
+right_hand_pose_target = NodePath("XROrigin3D/RightHand")
+left_hand_contact = NodePath("XROrigin3D/LeftHand/HandContact")
+right_hand_contact = NodePath("XROrigin3D/RightHand/HandContact")
+
+[node name="XROrigin3D" type="XROrigin3D" parent="Player"]
+
+[node name="XRCamera3D" type="XRCamera3D" parent="Player/XROrigin3D"]
+position = Vector3(0, 1.6, 0)
+
+[node name="LeftHand" type="XRController3D" parent="Player/XROrigin3D"]
+tracker = &"left_hand"
+
+[node name="HandContact" type="Area3D" parent="Player/XROrigin3D/LeftHand"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Player/XROrigin3D/LeftHand/HandContact"]
+shape = SubResource("Box_block")
+scale = Vector3(0.25, 0.25, 0.25)
+
+[node name="RightHand" type="XRController3D" parent="Player/XROrigin3D"]
+tracker = &"right_hand"
+
+[node name="HandContact" type="Area3D" parent="Player/XROrigin3D/RightHand"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Player/XROrigin3D/RightHand/HandContact"]
+shape = SubResource("Box_block")
+scale = Vector3(0.25, 0.25, 0.25)
