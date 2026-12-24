@@ -85,7 +85,7 @@ scale = Vector3(1, 1.7, 1)
 shape = SubResource("Box_block")
 
 [node name="Visual" type="MeshInstance3D" parent="World/BlockHigh"]
-mesh = SubResource("Box_block")
+mesh = SubResource("Mesh_block")
 
 [node name="StepPlatform" type="StaticBody3D" parent="World"]
 position = Vector3(0, 0.45, 2.5)
@@ -95,7 +95,7 @@ scale = Vector3(2.5, 0.5, 1.5)
 shape = SubResource("Box_block")
 
 [node name="Visual" type="MeshInstance3D" parent="World/StepPlatform"]
-mesh = SubResource("Box_block")
+mesh = SubResource("Mesh_block")
 
 [node name="Player" type="CharacterBody3D" parent="."]
 position = Vector3(0, 1, 4)
