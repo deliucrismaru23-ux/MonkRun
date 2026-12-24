@@ -98,8 +98,8 @@ func _apply_colour_recursive(node: Node, tint: Color) -> void:
 		var mesh_instance := node as MeshInstance3D
 		if mesh_instance.mesh != null:
 			for surface_index in range(mesh_instance.mesh.get_surface_count()):
-				var surface_name := mesh_instance.mesh.surface_get_name(surface_index)
-				var source := mesh_instance.get_active_material(surface_index)
+				var surface_name: String = str(mesh_instance.mesh.surface_get_name(surface_index))
+				var source: Material = mesh_instance.get_active_material(surface_index)
 
 				# Keep specifically named face/belly surfaces and materials unchanged.
 				if _is_colour_protected(surface_name):
